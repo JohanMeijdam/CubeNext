@@ -44,14 +44,14 @@ BUSINESS_OBJECT_TYPE:
     Name: Order
 
     TYPE:
-      - Id: TYP00001
+      - Id: TYP00003
         Name: Order
 
   - Id: BOT00003
     Name: Produkt
 
     TYPE:
-      - Id: TYP00001
+      - Id: TYP00004
         Name: Produkt
 
 
