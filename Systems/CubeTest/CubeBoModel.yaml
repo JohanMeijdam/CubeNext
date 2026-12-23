@@ -39,3 +39,19 @@ BUSINESS_OBJECT_TYPE:
               - Id: ATT00001
                 Name: Postcode
                 Domain: INF00001
+
+  - Id: BOT00002
+    Name: Order
+
+    TYPE:
+      - Id: TYP00001
+        Name: Order
+
+  - Id: BOT00003
+    Name: Produkt
+
+    TYPE:
+      - Id: TYP00001
+        Name: Produkt
+
+
