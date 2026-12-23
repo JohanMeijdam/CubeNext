@@ -1,18 +1,127 @@
-# Per type: toegestane properties, verwijzingen (naam: doeltype) en kindtypes.
-INFORMATION_TYPE:
-  properties: [Name]
-  children:
-    INFORMATION_TYPE_ELEMENT:
-      properties: [Name, DataType, Length]
+CUBEMODEL:
+  Id: CM00001
+  Name: CubeNext
+  Version: "1.0"
 
-BUSINESS_OBJECT_TYPE:
-  properties: [Name]
-  children:
-    TYPE: &type
-      properties: [Name, Cardinality]
-      children:
-        TYPE: *type
-        ATTRIBUTE:
-          properties: [Name]
-          references:
-            Domain: INFORMATION_TYPE
+  META_TYPE:
+
+    - Id: MT00001
+      Name: INFORMATION_TYPE
+
+      PROPERTY:
+        - Name: Id
+          DataType: STRING
+          Required: true
+
+        - Name: Name
+          DataType: STRING
+          Required: true
+
+        - Name: Description
+          DataType: STRING
+
+      META_TYPE:
+
+        - Id: MT00002
+          Name: INFORMATION_TYPE_ELEMENT
+
+          PROPERTY:
+            - Name: Id
+              DataType: STRING
+              Required: true
+
+            - Name: Name
+              DataType: STRING
+              Required: true
+
+            - Name: DataType
+              Required: true
+              VALUE:
+                - Code: STRING
+                  Description: Tekst
+                - Code: INTEGER
+                  Description: Geheel getal
+                - Code: DECIMAL
+                  Description: Decimaal getal
+                - Code: DATE
+                  Description: Datum
+
+            - Name: Length
+              DataType: INTEGER
+
+          META_TYPE:
+
+            - Id: MT00003
+              Name: PERMITTED_VALUE
+
+              PROPERTY:
+                - Name: Id
+                  DataType: STRING
+                  Required: true
+
+                - Name: Code
+                  DataType: STRING
+                  Required: true
+
+                - Name: Description
+                  DataType: STRING
+
+    - Id: MT00004
+      Name: BUSINESS_OBJECT_TYPE
+
+      PROPERTY:
+        - Name: Id
+          DataType: STRING
+          Required: true
+
+        - Name: Name
+          DataType: STRING
+          Required: true
+
+      META_TYPE:
+
+        - Id: MT00005
+          Name: TYPE
+          Recursive: true
+
+          PROPERTY:
+            - Name: Id
+              DataType: STRING
+              Required: true
+
+            - Name: Name
+              DataType: STRING
+              Required: true
+
+            - Name: Cardinality
+              DataType: STRING
+
+          META_TYPE:
+
+            - Id: MT00006
+              Name: ATTRIBUTE
+
+              PROPERTY:
+                - Name: Id
+                  DataType: STRING
+                  Required: true
+
+                - Name: Name
+                  DataType: STRING
+                  Required: true
+
+                - Name: Domain
+                  DataType: REFERENCE
+                  Reference: INFORMATION_TYPE
+
+    - Id: MT00007
+      Name: SYSTEM
+
+      PROPERTY:
+        - Name: Id
+          DataType: STRING
+          Required: true
+
+        - Name: Name
+          DataType: STRING
+          Required: true

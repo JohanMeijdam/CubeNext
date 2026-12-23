@@ -2,6 +2,7 @@
 """CubeGen - YAML-model inlezen in dezelfde nodestructuur als cubegen_model.py."""
 import re
 import sys
+from datetime import date
 
 import yaml
 
@@ -12,11 +13,82 @@ class ModelError(Exception):
     pass
 
 
+DATA_TYPES = {
+    "STRING": lambda v: True,
+    "INTEGER": lambda v: re.fullmatch(r"-?[0-9]+", v),
+    "DECIMAL": lambda v: re.fullmatch(r"-?[0-9]+(\.[0-9]+)?", v),
+    "DATE": lambda v: is_date(v),
+}
+
+
+def is_date(value):
+    try:
+        date.fromisoformat(value)
+        return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", value))
+    except ValueError:
+        return False
+
+
+def load_meta(path):
+    """Leest het metamodel (CUBEMODEL met geneste META_TYPEs)."""
+    with open(path, encoding="utf-8") as handle:
+        data = yaml.load(handle, Loader=yaml.BaseLoader)
+    names, references = set(), []
+
+    def allow(item, keys, where):
+        if not isinstance(item, dict):
+            raise ModelError(f"Metamodel: {where} verwacht sleutels met waarden")
+        for key in item:
+            if key not in keys:
+                raise ModelError(f"Metamodel: onbekende sleutel '{key}' in {where}")
+
+    def convert(meta_types):
+        result = {}
+        for meta_type in meta_types:
+            allow(meta_type, ["Id", "Name", "Recursive", "PROPERTY", "META_TYPE"], "META_TYPE")
+            name = meta_type.get("Name")
+            if not name or name in result:
+                raise ModelError(f"Metamodel: META_TYPE zonder of met dubbele Name: {name}")
+            names.add(name)
+            definition = {"properties": {}, "references": {}}
+            for prop in meta_type.get("PROPERTY", []):
+                allow(prop, ["Name", "DataType", "Required", "Reference", "VALUE"], f"PROPERTY van {name}")
+                key = prop.get("Name")
+                data_type = prop.get("DataType", "STRING")
+                if not key:
+                    raise ModelError(f"Metamodel: PROPERTY zonder Name bij {name}")
+                rule = {"type": data_type, "required": prop.get("Required") == "true",
+                        "codes": [value.get("Code") for value in prop.get("VALUE", [])]}
+                if data_type == "REFERENCE":
+                    references.append(prop.get("Reference"))
+                    definition["references"][key] = prop.get("Reference")
+                    definition["properties"].pop(key, None)
+                    definition.setdefault("rules", {})[key] = rule
+                elif data_type in DATA_TYPES:
+                    definition["properties"][key] = rule
+                    definition.setdefault("rules", {})[key] = rule
+                else:
+                    raise ModelError(f"Metamodel: onbekend DataType '{data_type}' bij {name}.{key}")
+            definition["children"] = convert(meta_type.get("META_TYPE", []))
+            if meta_type.get("Recursive") == "true":
+                definition["children"][name] = definition
+            result[name] = definition
+        return result
+
+    if not isinstance(data, dict) or "CUBEMODEL" not in data:
+        raise ModelError("Metamodel: CUBEMODEL ontbreekt")
+    allow(data["CUBEMODEL"], ["Id", "Name", "Version", "META_TYPE"], "CUBEMODEL")
+    meta = convert(data["CUBEMODEL"].get("META_TYPE", []))
+    for target in references:
+        if target not in names:
+            raise ModelError(f"Metamodel: Reference naar onbekend type '{target}'")
+    return meta
+
+
 class YamlModel(Model):
     def __init__(self, meta_path):
         super().__init__()
-        with open(meta_path, encoding="utf-8") as handle:
-            self.meta = yaml.safe_load(handle)
+        self.meta = load_meta(meta_path)
         self.nodes[0].values = {}
         self.errors = []
         self.types = {}      # nodenummer -> typenaam
@@ -93,6 +165,19 @@ class YamlModel(Model):
         references = meta.get("references", {})
         children = meta.get("children", {})
         node.values = {name: "" for name in properties}
+
+        for name, rule in meta.get("rules", {}).items():
+            value = item.get(name)
+            if value is None or value == "":
+                if rule["required"]:
+                    self.errors.append(f"{where}: verplichte property '{name}' ontbreekt")
+            elif not isinstance(value, str) or rule["type"] == "REFERENCE":
+                continue
+            elif rule["codes"] and value not in rule["codes"]:
+                self.errors.append(f"{where}: '{value}' is niet toegestaan voor {name} "
+                                   f"(wel: {', '.join(rule['codes'])})")
+            elif not DATA_TYPES[rule["type"]](value):
+                self.errors.append(f"{where}: {name} '{value}' is geen {rule['type']}")
 
         for key, value in item.items():
             if key in children:

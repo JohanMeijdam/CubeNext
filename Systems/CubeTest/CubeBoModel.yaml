@@ -5,12 +5,12 @@ INFORMATION_TYPE:
     INFORMATION_TYPE_ELEMENT:
       - Id: ITE00001
         Name: NummerDeel
-        DataType: Integer
+        DataType: INTEGER
         Length: 4
 
       - Id: ITE00002
         Name: LetterDeel
-        DataType: String
+        DataType: STRING
         Length: 2
 
   - Id: INF00002
@@ -19,7 +19,7 @@ INFORMATION_TYPE:
     INFORMATION_TYPE_ELEMENT:
       - Id: ITE00003
         Name: Nummer
-        DataType: Integer
+        DataType: INTEGER
         Length: 8
 
 BUSINESS_OBJECT_TYPE:
