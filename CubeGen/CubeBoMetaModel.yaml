@@ -1,0 +1,18 @@
+# Per type: toegestane properties, verwijzingen (naam: doeltype) en kindtypes.
+INFORMATION_TYPE:
+  properties: [Name]
+  children:
+    INFORMATION_TYPE_ELEMENT:
+      properties: [Name, DataType, Length]
+
+BUSINESS_OBJECT_TYPE:
+  properties: [Name]
+  children:
+    TYPE: &type
+      properties: [Name, Cardinality]
+      children:
+        TYPE: *type
+        ATTRIBUTE:
+          properties: [Name]
+          references:
+            Domain: INFORMATION_TYPE

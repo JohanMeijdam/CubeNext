@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""CubeGen - YAML-model inlezen in dezelfde nodestructuur als cubegen_model.py."""
+import re
+import sys
+
+import yaml
+
+from cubegen_model import Model
+
+
+class ModelError(Exception):
+    pass
+
+
+class YamlModel(Model):
+    def __init__(self, meta_path):
+        super().__init__()
+        with open(meta_path, encoding="utf-8") as handle:
+            self.meta = yaml.safe_load(handle)
+        self.nodes[0].values = {}
+        self.errors = []
+        self.types = {}      # nodenummer -> typenaam
+        self.ids = {}        # Id -> nodenummer
+        self.pointers = []   # (pointernode, doeltype, pad)
+
+    def read(self, path):
+        with open(path, encoding="utf-8") as handle:
+            # BaseLoader: alle waarden blijven tekst
+            data = yaml.load(handle, Loader=yaml.BaseLoader)
+        if not isinstance(data, dict):
+            raise ModelError("Het model moet beginnen met typenamen")
+        for tag, items in data.items():
+            if tag in self.meta:
+                self.add_list(0, tag, items, self.meta[tag], tag)
+            else:
+                self.errors.append(f"Onbekend type '{tag}'")
+
+        for index, target_type, where in self.pointers:
+            target = self.ids.get(self.nodes[index].string)
+            if target is None:
+                self.errors.append(f"{where}: verwijzing '{self.nodes[index].string}' niet gevonden")
+            elif self.types[target] != target_type:
+                self.errors.append(f"{where}: verwijst naar {self.types[target]}, verwacht {target_type}")
+        if self.errors:
+            raise ModelError("\n".join(self.errors))
+        self.resolve_references()
+        for node in self.nodes:
+            if not isinstance(node.values, dict):
+                node.values = {}
+        return self
+
+    def add_node(self, parent, tag, kind, string):
+        """Voegt onder parent een waarde- of pointernode toe, met zo nodig de tagnode."""
+        nodes = self.nodes
+        tag_index = nodes[parent].first
+        while tag_index > -1 and nodes[tag_index].string != tag:
+            tag_index = nodes[tag_index].next
+        if tag_index == -1:
+            tag_index = self.new_node(type="T", string=tag, parent=parent)
+            self.append_child(parent, tag_index)
+
+        index = self.new_node(type=kind, string=string, parent=tag_index,
+                              first_sequ=-1, next_sequ=-1, number=self.number)
+        self.append_child(tag_index, index)
+        nodes[tag_index].counter += 1
+        nodes[index].sub_number = nodes[tag_index].counter
+        nodes[index].values = {}
+        self.number += 1
+
+        owner = nodes[parent]
+        if owner.first_sequ == -1:
+            owner.first_sequ = index
+        else:
+            nodes[owner.last_sequ].next_sequ = index
+        owner.last_sequ = index
+        return index
+
+    def add_list(self, parent, tag, items, meta, where):
+        if not isinstance(items, list):
+            self.errors.append(f"{where}: '{tag}' moet een lijst zijn")
+            return
+        for position, item in enumerate(items, 1):
+            self.add_item(parent, tag, item, meta, f"{where}[{position}]")
+
+    def add_item(self, parent, tag, item, meta, where):
+        if not isinstance(item, dict):
+            self.errors.append(f"{where}: verwacht properties, geen losse waarde")
+            return
+        index = self.add_node(parent, tag, "V", item.get("Name", ""))
+        self.types[index] = tag
+        node = self.nodes[index]
+        properties = meta.get("properties", [])
+        references = meta.get("references", {})
+        children = meta.get("children", {})
+        node.values = {name: "" for name in properties}
+
+        for key, value in item.items():
+            if key in children:
+                self.add_list(index, key, value, children[key], f"{where}.{key}")
+            elif not isinstance(value, str):
+                self.errors.append(f"{where}: onbekend kindtype of geen tekstwaarde bij '{key}'")
+            elif key == "Id":
+                if value in self.ids:
+                    self.errors.append(f"{where}: dubbele Id '{value}'")
+                else:
+                    self.ids[value] = index
+                    node.id = value
+                    node.values["Id"] = value
+            elif key in properties:
+                node.values[key] = value
+            elif key in references:
+                node.values[key] = value
+                pointer = self.add_node(index, key, "P", value)
+                self.pointers.append((pointer, references[key], f"{where}.{key}"))
+            else:
+                self.errors.append(f"{where}: onbekende property '{key}' bij {tag}")
+
+    def substitute(self, text, context):
+        """Vervangt <<TAG.Property>>; context is {tag: nodenummer}."""
+        def replace(match):
+            tag, dot, name = match.group(1).partition(".")
+            if not dot:
+                raise ModelError(f"{match.group(0)}: property ontbreekt (bedoel je <<{tag}.Name>>?)")
+            if tag not in context:
+                raise ModelError(f"{match.group(0)}: '{tag}' is hier niet actief")
+            values = self.nodes[context[tag]].values
+            if name not in values:
+                raise ModelError(f"{match.group(0)}: onbekende property '{name}' bij {tag}")
+            return values[name]
+        return re.sub(r"<<([^<>]*)>>", replace, text)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        sys.exit("Gebruik: cubegen_yaml.py metamodel.yaml model.yaml [nodefile.csv]")
+    try:
+        model = YamlModel(sys.argv[1]).read(sys.argv[2])
+    except (ModelError, yaml.YAMLError, OSError) as exc:
+        sys.exit(f"Error: {exc}")
+    print(f"{len(model.nodes)} nodes ingelezen")
+    if len(sys.argv) > 3:
+        model.dump(sys.argv[3])
