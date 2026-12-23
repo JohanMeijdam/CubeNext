@@ -93,6 +93,10 @@ CUBEMODEL:
               DataType: STRING
               Required: true
 
+            - Name: Code
+              DataType: STRING
+              Required: true
+
             - Name: Cardinality
               DataType: STRING
 

@@ -29,10 +29,12 @@ BUSINESS_OBJECT_TYPE:
     TYPE:
       - Id: TYP00001
         Name: Klant
+        Code: KLN
 
         TYPE:
           - Id: TYP00002
             Name: Adres
+            Code: ADR
             Cardinality: "0..*"
 
             ATTRIBUTE:
@@ -46,6 +48,7 @@ BUSINESS_OBJECT_TYPE:
     TYPE:
       - Id: TYP00003
         Name: Order
+        Code: ORD
 
   - Id: BOT00003
     Name: Produkt
@@ -53,5 +56,6 @@ BUSINESS_OBJECT_TYPE:
     TYPE:
       - Id: TYP00004
         Name: Produkt
+        Code: PRD
 
 
