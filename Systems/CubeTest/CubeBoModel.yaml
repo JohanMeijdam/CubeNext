@@ -1,2 +1,41 @@
 INFORMATION_TYPE:
+  - Id: INF00001
+    Name: Postcode
+
+    INFORMATION_TYPE_ELEMENT:
+      - Id: ITE00001
+        Name: NummerDeel
+        DataType: Integer
+        Length: 4
+
+      - Id: ITE00002
+        Name: LetterDeel
+        DataType: String
+        Length: 2
+
+  - Id: INF00002
+    Name: Klantnummer
+
+    INFORMATION_TYPE_ELEMENT:
+      - Id: ITE00003
+        Name: Nummer
+        DataType: Integer
+        Length: 8
+
 BUSINESS_OBJECT_TYPE:
+  - Id: BOT00001
+    Name: Klant
+
+    TYPE:
+      - Id: TYP00001
+        Name: Klant
+
+        TYPE:
+          - Id: TYP00002
+            Name: Adres
+            Cardinality: "0..*"
+
+            ATTRIBUTE:
+              - Id: ATT00001
+                Name: Postcode
+                Domain: INF00001
