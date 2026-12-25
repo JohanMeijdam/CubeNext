@@ -62,7 +62,10 @@ def check(tree, model, meta, active):
             tag, name = item[2]
             if tag not in active:
                 raise TemplateError(f"Regel {line}: '{tag}' is hier niet actief")
-            known = ["Id", *active[tag].get("properties", []), *active[tag].get("references", {})]
+            if name in active[tag].get("references", {}):
+                raise TemplateError(f"Regel {line}: <<{tag}.{name}>> is ongeldig: {name} is een "
+                                    f"verwijzing, gebruik [[LOOP,{name}]]")
+            known = ["Id", *active[tag].get("properties", [])]
             if name not in known:
                 raise TemplateError(f"Regel {line}: onbekende property '{name}' bij {tag}")
         elif kind == "loop":

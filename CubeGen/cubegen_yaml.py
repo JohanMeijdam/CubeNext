@@ -85,6 +85,27 @@ def load_meta(path):
     return meta
 
 
+def reference_keys(types, seen=None):
+    """Namen van alle verwijzingsproperties in het metamodel."""
+    seen = set() if seen is None else seen
+    keys = set()
+    for definition in types.values():
+        if id(definition) not in seen:
+            seen.add(id(definition))
+            keys |= set(definition["references"])
+            keys |= reference_keys(definition["children"], seen)
+    return keys
+
+
+def quote_references(text, keys):
+    """'Domain: >INF00001' is geen geldige YAML; zet de waarde tussen aanhalingstekens."""
+    if not keys:
+        return text
+    names = "|".join(re.escape(key) for key in sorted(keys))
+    pattern = rf"^([ \t]*(?:-[ \t]+)?(?:{names}):[ \t]+)(>[^\s\"'#]+)(?=[ \t]*(?:#.*)?$)"
+    return re.sub(pattern, r'\1"\2"', text, flags=re.MULTILINE)
+
+
 class YamlModel(Model):
     def __init__(self, meta_path):
         super().__init__()
@@ -98,7 +119,8 @@ class YamlModel(Model):
     def read(self, path):
         with open(path, encoding="utf-8") as handle:
             # BaseLoader: alle waarden blijven tekst
-            data = yaml.load(handle, Loader=yaml.BaseLoader)
+            text = quote_references(handle.read(), reference_keys(self.meta))
+        data = yaml.load(text, Loader=yaml.BaseLoader)
         if not isinstance(data, dict):
             raise ModelError("Het model moet beginnen met typenamen")
         for tag, items in data.items():
@@ -194,9 +216,11 @@ class YamlModel(Model):
             elif key in properties:
                 node.values[key] = value
             elif key in references:
-                node.values[key] = value
-                pointer = self.add_node(index, key, "P", value)
-                self.pointers.append((pointer, references[key], f"{where}.{key}"))
+                if value.startswith(">") and len(value) > 1:
+                    pointer = self.add_node(index, key, "P", value[1:])
+                    self.pointers.append((pointer, references[key], f"{where}.{key}"))
+                elif value:
+                    self.errors.append(f"{where}: {key} is een verwijzing, schrijf '>{value.lstrip('>')}'")
             else:
                 self.errors.append(f"{where}: onbekende property '{key}' bij {tag}")
 

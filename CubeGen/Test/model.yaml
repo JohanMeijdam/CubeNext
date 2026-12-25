@@ -44,7 +44,7 @@ BUSINESS_OBJECT_TYPE:
         ATTRIBUTE:
           - Id: ATT00001
             Name: Status
-            Domain: INF00002
+            Domain: >INF00002
 
         TYPE:
           - Id: TYP00002
@@ -55,7 +55,7 @@ BUSINESS_OBJECT_TYPE:
             ATTRIBUTE:
               - Id: ATT00002
                 Name: Postcode
-                Domain: INF00001
+                Domain: >INF00001
 
   - Id: BOT00002
     Name: Order

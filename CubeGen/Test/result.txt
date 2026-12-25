@@ -10,9 +10,9 @@ INF00002 Status []
 Business objects:
 Klant
   Klant (KLN)
-    Status: Status
+    Status: Status Code:STRING
     Adres (ADR) 0..*
-      Postcode: Postcode
+      Postcode: Postcode NummerDeel:INTEGER LetterDeel:STRING
 Order
   Order (ORD)
 Einde

@@ -78,7 +78,9 @@ BUSINESS_OBJECT_TYPE:
         Code: CUS
 ```
 
-A reference holds the `Id` of the target node, for example `Domain: INF00001`. Each `Id` must be unique within the model.
+A reference is written as `>` followed by the `Id` of the target node, for example `Domain: >INF00001`. Each `Id` must be unique within the model.
+
+An unquoted `>INF00001` is not valid YAML. CubeGen accepts it for reference properties, but editors and other YAML tools report an error. The quoted form `Domain: ">INF00001"` also works.
 
 ## Templates
 
@@ -100,11 +102,13 @@ Line breaks and whitespace are copied to the output as written.
 
 A loop visits one level. For a recursive type, nest a loop for each level you want to show.
 
-A loop over a reference property enters the target node:
+A loop over a reference property enters the target node, including its child types:
 
 ```
-[[LOOP,Domain]]<<Domain.Name>>[[ENDLOOP,Domain]]
+[[LOOP,Domain]]<<Domain.Name>>[[LOOP,INFORMATION_TYPE_ELEMENT]] <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]]
 ```
+
+A reference cannot be used as a value: `<<ATTRIBUTE.Domain>>` is an error.
 
 ## Rules and errors
 
