@@ -15,4 +15,9 @@ Klant
       Postcode: Postcode NummerDeel:INTEGER LetterDeel:STRING
 Order
   Order (ORD)
+
+Omzettingen:
+KLANT_BEHEER KLANT_BEHEER klant_beheer KlantBeheer KLANT_BEHEER klant_beheer
+order_regel ORDER_REGEL order_regel OrderRegel ORDER_REGEL order_regel
+XMLBestand XMLBESTAND xmlbestand XMLBestand XML_BESTAND xml_bestand
 Einde

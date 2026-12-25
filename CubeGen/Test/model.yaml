@@ -32,6 +32,16 @@ INFORMATION_TYPE:
             Code: I
             Description: Inactief
 
+SYSTEM:
+  - Id: SYS00001
+    Name: KLANT_BEHEER
+
+  - Id: SYS00002
+    Name: order_regel
+
+  - Id: SYS00003
+    Name: XMLBestand
+
 BUSINESS_OBJECT_TYPE:
   - Id: BOT00001
     Name: Klant

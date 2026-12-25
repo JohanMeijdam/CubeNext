@@ -15,6 +15,27 @@ class TemplateError(Exception):
     pass
 
 
+def camel_case(value):
+    """order_regel, ORDER_REGEL en orderRegel worden OrderRegel."""
+    parts = [part.lower() if part.isupper() else part for part in value.split("_")]
+    return "".join(part[:1].upper() + part[1:] for part in parts)
+
+
+def snake_case(value):
+    """Omgekeerde van camel_case: NummerDeel wordt Nummer_Deel, XMLBestand wordt XML_Bestand."""
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", value)
+
+
+FORMATS = {
+    "": lambda value: value,
+    "U": str.upper,
+    "L": str.lower,
+    "C": camel_case,
+    "_U": lambda value: snake_case(value).upper(),
+    "_L": lambda value: snake_case(value).lower(),
+}
+
+
 def parse(text):
     """Zet de template om in een boom van (soort, regelnummer, inhoud[, body])."""
     # Commentaar verwijderen, met behoud van de regelnummers
@@ -29,10 +50,14 @@ def parse(text):
                 raise TemplateError(f"Regel {line}: '[[' zonder ']]'")
             body.append(("text", line, part))
         elif part.startswith("<<"):
-            tag, dot, name = part[2:-2].partition(".")
+            reference, colon, form = part[2:-2].partition(":")
+            tag, dot, name = reference.partition(".")
+            if colon and (not form or form not in FORMATS):
+                raise TemplateError(f"Regel {line}: {part}: onbekende omzetting '{form}' "
+                                    f"(wel: U, L, C, _U, _L)")
             if not dot:
                 raise TemplateError(f"Regel {line}: {part}: property ontbreekt (bedoel je <<{tag}.Name>>?)")
-            body.append(("value", line, (tag, name)))
+            body.append(("value", line, (tag, name, form)))
         else:
             command, _, tag = part[2:-2].partition(",")
             if command == "LOOP" and tag:
@@ -59,7 +84,7 @@ def check(tree, model, meta, active):
     for item in tree:
         kind, line = item[0], item[1]
         if kind == "value":
-            tag, name = item[2]
+            tag, name = item[2][:2]
             if tag not in active:
                 raise TemplateError(f"Regel {line}: '{tag}' is hier niet actief")
             if name in active[tag].get("references", {}):
@@ -113,8 +138,8 @@ def generate(tree, model, current=0, context=None):
         if item[0] == "text":
             output.append(item[2])
         elif item[0] == "value":
-            tag, name = item[2]
-            output.append(model.nodes[context[tag]].values.get(name, ""))
+            tag, name, form = item[2]
+            output.append(FORMATS[form](model.nodes[context[tag]].values.get(name, "")))
         else:
             tag, inner = item[2], item[3]
             for index in children(model, current, tag):

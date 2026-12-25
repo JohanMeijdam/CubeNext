@@ -86,6 +86,7 @@ A reference holds the `Id` of the target node, for example `Domain: INF00001`. E
 |---|---|
 | `[[* text *]]` | Comment |
 | `<<TAG.Property>>` | Value of a property of the node in the enclosing loop over `TAG` |
+| `<<TAG.Property:F>>` | The same value, converted with format `F` |
 | `[[LOOP,TAG]]` ... `[[ENDLOOP,TAG]]` | Repeat for each direct child of type `TAG` |
 
 Example:
@@ -95,6 +96,18 @@ Business objects:[[LOOP,BUSINESS_OBJECT_TYPE]][[LOOP,TYPE]]
 - <<TYPE.Name>> (<<TYPE.Code>>)[[ENDLOOP,TYPE]][[ENDLOOP,BUSINESS_OBJECT_TYPE]]
 End
 ```
+
+Formats are case-sensitive:
+
+| Format | Conversion | `NummerDeel` | `ORDER_REGEL` |
+|---|---|---|---|
+| `U` | Upper case | `NUMMERDEEL` | `ORDER_REGEL` |
+| `L` | Lower case | `nummerdeel` | `order_regel` |
+| `C` | Camel case with a leading capital, underscores removed | `NummerDeel` | `OrderRegel` |
+| `_U` | Underscores between words, upper case | `NUMMER_DEEL` | `ORDER_REGEL` |
+| `_L` | Underscores between words, lower case | `nummer_deel` | `order_regel` |
+
+`C` lowercases only the parts that are written entirely in capitals.
 
 Line breaks and whitespace are copied to the output as written.
 
