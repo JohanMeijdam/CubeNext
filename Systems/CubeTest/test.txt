@@ -1,0 +1,5 @@
+Lijst van Businessobjecten:
+- 	Klant(KLN)
+- 	Order(ORD)
+- 	Produkt(PRD)
+Einde

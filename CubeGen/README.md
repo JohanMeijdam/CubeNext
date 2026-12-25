@@ -1,0 +1,118 @@
+# CubeGen
+
+CubeGen is a model-driven text generator. It reads a meta model, a model and a template, and writes text such as code or documentation.
+
+This Python version succeeds the Perl script `CubeGen.pl`. It is a first version and supports only part of the original template language. Messages and code comments are currently in Dutch.
+
+## Requirements
+
+Python 3.7 or later with PyYAML. On Ubuntu:
+
+```bash
+sudo apt install python3 python3-yaml
+```
+
+## Usage
+
+```
+python3 cubegen.py <metamodel.yaml> <model.yaml> <template.cgt> [output]
+```
+
+Without `output`, the result is written to the screen. An example run, from `Systems/CubeTest`:
+
+```bash
+./generate_test.sh
+```
+
+This generates `test.txt` from `Templates/Test.cgt`.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `cubegen.py` | Generator: parses, checks and executes templates |
+| `cubegen_yaml.py` | Loads and validates the meta model and the YAML model |
+| `cubegen_model.py` | Node structure, and the reader for the old Cube model format |
+| `CubeBoMetaModel.yaml` | Meta model for business object models |
+
+## Meta model
+
+The meta model defines what a model may contain. It starts with `CUBEMODEL` (`Id`, `Name`, `Version`) and holds nested `META_TYPE` entries.
+
+```yaml
+CUBEMODEL:
+  Id: CM00001
+  Name: Example
+  Version: "1.0"
+
+  META_TYPE:
+    - Id: MT00001
+      Name: TYPE
+      Recursive: true
+      PROPERTY:
+        - Name: Name
+          Required: true
+```
+
+| Key | Meaning |
+|---|---|
+| `META_TYPE` | A node type; nesting defines which child types are allowed |
+| `Recursive: true` | The type may contain itself |
+| `PROPERTY` | A property of the type |
+| `DataType` | `STRING` (default), `INTEGER`, `DECIMAL`, `DATE` (`YYYY-MM-DD`) or `REFERENCE` |
+| `Required: true` | The property must have a value |
+| `VALUE` | List of permitted values, each with a `Code` and optional `Description` |
+| `Reference` | Target type of a `REFERENCE` property |
+
+## Model
+
+A model is a YAML file. A key with a list creates child nodes of that type; other keys are properties.
+
+```yaml
+BUSINESS_OBJECT_TYPE:
+  - Id: BOT00001
+    Name: Customer
+    TYPE:
+      - Id: TYP00001
+        Name: Customer
+        Code: CUS
+```
+
+A reference holds the `Id` of the target node, for example `Domain: INF00001`. Each `Id` must be unique within the model.
+
+## Templates
+
+| Syntax | Meaning |
+|---|---|
+| `[[* text *]]` | Comment |
+| `<<TAG.Property>>` | Value of a property of the node in the enclosing loop over `TAG` |
+| `[[LOOP,TAG]]` ... `[[ENDLOOP,TAG]]` | Repeat for each direct child of type `TAG` |
+
+Example:
+
+```
+Business objects:[[LOOP,BUSINESS_OBJECT_TYPE]][[LOOP,TYPE]]
+- <<TYPE.Name>> (<<TYPE.Code>>)[[ENDLOOP,TYPE]][[ENDLOOP,BUSINESS_OBJECT_TYPE]]
+End
+```
+
+Line breaks and whitespace are copied to the output as written.
+
+A loop visits one level. For a recursive type, nest a loop for each level you want to show.
+
+A loop over a reference property enters the target node:
+
+```
+[[LOOP,Domain]]<<Domain.Name>>[[ENDLOOP,Domain]]
+```
+
+## Rules and errors
+
+- Type and property names are case-sensitive.
+- `<<TAG>>` without a property is an error.
+- Loop tags and properties are checked against the meta model before generating, even if a loop has no items.
+- Model errors (missing or invalid values, unknown keys, duplicate or unresolved ids) are reported together.
+
+## Not yet supported
+
+Loop conditions and the other commands of the Perl version, such as `IF`, `VALUE`, `REPEAT`, `SEQUENCE`, `FOR`, `TEMPLATE`, `TEXT` and includes. Reverse references cannot be used in templates yet.
