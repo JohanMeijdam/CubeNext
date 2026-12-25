@@ -1,0 +1,18 @@
+Information types:
+INF00001 Postcode [Nederlandse postcode]
+  NummerDeel: INTEGER(4)
+  LetterDeel: STRING(2)
+INF00002 Status []
+  Code: STRING(1)
+    A = Actief
+    I = Inactief
+
+Business objects:
+Klant
+  Klant (KLN)
+    Status: Status
+    Adres (ADR) 0..*
+      Postcode: Postcode
+Order
+  Order (ORD)
+Einde

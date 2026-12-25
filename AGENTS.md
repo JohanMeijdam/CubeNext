@@ -25,7 +25,10 @@ CubeNext contains CubeGen, a model-driven text generator written in Python. It i
 ## Testing
 
 ```bash
+bash CubeGen/Test/test.sh
 bash Systems/CubeTest/generate_test.sh
 ```
 
-The script must finish without errors. Check `Systems/CubeTest/test.txt` for unexpected changes in the output.
+`test.sh` generates `CubeGen/Test/test.txt` and compares it with `result.txt`. Change `result.txt` only when a change in output is intended.
+
+Both scripts must finish without errors. Check `Systems/CubeTest/test.txt` for unexpected changes in the output.

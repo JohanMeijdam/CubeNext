@@ -1,0 +1,66 @@
+INFORMATION_TYPE:
+  - Id: INF00001
+    Name: Postcode
+    Description: Nederlandse postcode
+
+    INFORMATION_TYPE_ELEMENT:
+      - Id: ITE00001
+        Name: NummerDeel
+        DataType: INTEGER
+        Length: 4
+
+      - Id: ITE00002
+        Name: LetterDeel
+        DataType: STRING
+        Length: 2
+
+  - Id: INF00002
+    Name: Status
+
+    INFORMATION_TYPE_ELEMENT:
+      - Id: ITE00003
+        Name: Code
+        DataType: STRING
+        Length: 1
+
+        PERMITTED_VALUE:
+          - Id: PMV00001
+            Code: A
+            Description: Actief
+
+          - Id: PMV00002
+            Code: I
+            Description: Inactief
+
+BUSINESS_OBJECT_TYPE:
+  - Id: BOT00001
+    Name: Klant
+
+    TYPE:
+      - Id: TYP00001
+        Name: Klant
+        Code: KLN
+
+        ATTRIBUTE:
+          - Id: ATT00001
+            Name: Status
+            Domain: INF00002
+
+        TYPE:
+          - Id: TYP00002
+            Name: Adres
+            Code: ADR
+            Cardinality: "0..*"
+
+            ATTRIBUTE:
+              - Id: ATT00002
+                Name: Postcode
+                Domain: INF00001
+
+  - Id: BOT00002
+    Name: Order
+
+    TYPE:
+      - Id: TYP00003
+        Name: Order
+        Code: ORD
