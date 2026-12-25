@@ -40,7 +40,7 @@ BUSINESS_OBJECT_TYPE:
             ATTRIBUTE:
               - Id: ATT00001
                 Name: Postcode
-                Domain: >INF00001
+                Domain: INF00001
 
   - Id: BOT00002
     Name: Order

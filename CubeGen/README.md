@@ -78,9 +78,7 @@ BUSINESS_OBJECT_TYPE:
         Code: CUS
 ```
 
-A reference is written as `>` followed by the `Id` of the target node, for example `Domain: >INF00001`. Each `Id` must be unique within the model.
-
-An unquoted `>INF00001` is not valid YAML. CubeGen accepts it for reference properties, but editors and other YAML tools report an error. The quoted form `Domain: ">INF00001"` also works.
+A reference holds the `Id` of the target node, for example `Domain: INF00001`. Each `Id` must be unique within the model.
 
 ## Templates
 
