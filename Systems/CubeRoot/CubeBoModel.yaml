@@ -2,183 +2,133 @@
 
 INFORMATION_TYPE:
 
-  - Id: INF00001
-    Name: IDENTIFIER
+  - Name: IDENTIFIER
     Description: Unique key of a node
     INFORMATION_TYPE_ELEMENT:
-      - Id: ITE00001
-        Name: IDENTIFIER
+      - Name: IDENTIFIER
         DataType: STRING
 
-  - Id: INF00002
-    Name: NAME
+  - Name: NAME
     Description: Name
     INFORMATION_TYPE_ELEMENT:
-      - Id: ITE00002
-        Name: NAME
+      - Name: NAME
         DataType: STRING
 
-  - Id: INF00003
-    Name: CODE
+  - Name: CODE
     Description: Code
     INFORMATION_TYPE_ELEMENT:
-      - Id: ITE00003
-        Name: CODE
+      - Name: CODE
         DataType: STRING
 
-  - Id: INF00004
-    Name: DESCRIPTION
+  - Name: DESCRIPTION
     Description: Description
     INFORMATION_TYPE_ELEMENT:
-      - Id: ITE00004
-        Name: DESCRIPTION
+      - Name: DESCRIPTION
         DataType: STRING
 
-  - Id: INF00005
-    Name: DATA_TYPE
+  - Name: DATA_TYPE
     Description: Data type
     INFORMATION_TYPE_ELEMENT:
-      - Id: ITE00005
-        Name: DATA_TYPE
+      - Name: DATA_TYPE
         DataType: STRING
         PERMITTED_VALUE:
-          - Id: PMV00001
-            Code: STRING
+          - Code: STRING
             Description: Text
-          - Id: PMV00002
-            Code: INTEGER
+          - Code: INTEGER
             Description: Whole number
-          - Id: PMV00003
-            Code: DECIMAL
+          - Code: DECIMAL
             Description: Decimal number
-          - Id: PMV00004
-            Code: DATE
+          - Code: DATE
             Description: Date
 
-  - Id: INF00006
-    Name: LENGTH
+  - Name: LENGTH
     Description: Length
     INFORMATION_TYPE_ELEMENT:
-      - Id: ITE00006
-        Name: LENGTH
+      - Name: LENGTH
         DataType: INTEGER
 
-  - Id: INF00007
-    Name: CARDINALITY
+  - Name: CARDINALITY
     Description: Cardinality
     INFORMATION_TYPE_ELEMENT:
-      - Id: ITE00007
-        Name: CARDINALITY
+      - Name: CARDINALITY
         DataType: STRING
 
 BUSINESS_OBJECT_TYPE:
 
-  - Id: BOT00001
-    Name: INFORMATION_TYPE
+  - Name: INFORMATION_TYPE
     TYPE:
-      - Id: TYP00001
-        Name: INFORMATION_TYPE
+      - Name: INFORMATION_TYPE
         Code: INFT
         ATTRIBUTE:
-          - Id: ATT00001
-            Name: Id
-            Domain: INF00001
-          - Id: ATT00002
-            Name: Name
-            Domain: INF00002
-          - Id: ATT00003
-            Name: Description
-            Domain: INF00004
+          - Name: Id
+            Domain: IDENTIFIER
+          - Name: Name
+            Domain: NAME
+          - Name: Description
+            Domain: DESCRIPTION
         TYPE:
-          - Id: TYP00002
-            Name: INFORMATION_TYPE_ELEMENT
+          - Name: INFORMATION_TYPE_ELEMENT
             Code: INFE
             ATTRIBUTE:
-              - Id: ATT00004
-                Name: Id
-                Domain: INF00001
-              - Id: ATT00005
-                Name: Name
-                Domain: INF00002
-              - Id: ATT00006
-                Name: DataType
-                Domain: INF00005
-              - Id: ATT00007
-                Name: Length
-                Domain: INF00006
+              - Name: Id
+                Domain: IDENTIFIER
+              - Name: Name
+                Domain: NAME
+              - Name: DataType
+                Domain: DATA_TYPE
+              - Name: Length
+                Domain: LENGTH
             TYPE:
-              - Id: TYP00003
-                Name: PERMITTED_VALUE
+              - Name: PERMITTED_VALUE
                 Code: PVAL
                 ATTRIBUTE:
-                  - Id: ATT00008
-                    Name: Id
-                    Domain: INF00001
-                  - Id: ATT00009
-                    Name: Code
-                    Domain: INF00003
-                  - Id: ATT00010
-                    Name: Description
-                    Domain: INF00004
+                  - Name: Id
+                    Domain: IDENTIFIER
+                  - Name: Code
+                    Domain: CODE
+                  - Name: Description
+                    Domain: DESCRIPTION
 
-  - Id: BOT00002
-    Name: BUSINESS_OBJECT_TYPE
+  - Name: BUSINESS_OBJECT_TYPE
     TYPE:
-      - Id: TYP00004
-        Name: BUSINESS_OBJECT_TYPE
+      - Name: BUSINESS_OBJECT_TYPE
         Code: BOBT
         ATTRIBUTE:
-          - Id: ATT00011
-            Name: Id
-            Domain: INF00001
-          - Id: ATT00012
-            Name: Name
-            Domain: INF00002
+          - Name: Id
+            Domain: IDENTIFIER
+          - Name: Name
+            Domain: NAME
         TYPE:
-          - Id: TYP00005
-            Name: TYPE
+          - Name: TYPE
             Code: TYPE
             ATTRIBUTE:
-              - Id: ATT00013
-                Name: Id
-                Domain: INF00001
-              - Id: ATT00014
-                Name: Name
-                Domain: INF00002
-              - Id: ATT00015
-                Name: Code
-                Domain: INF00003
-              - Id: ATT00016
-                Name: Cardinality
-                Domain: INF00007
+              - Name: Id
+                Domain: IDENTIFIER
+              - Name: Name
+                Domain: NAME
+              - Name: Code
+                Domain: CODE
+              - Name: Cardinality
+                Domain: CARDINALITY
             TYPE:
-              - Id: TYP00006
-                Name: ATTRIBUTE
+              - Name: ATTRIBUTE
                 Code: ATTR
                 ATTRIBUTE:
-                  - Id: ATT00017
-                    Name: Id
-                    Domain: INF00001
-                  - Id: ATT00018
-                    Name: Name
-                    Domain: INF00002
-                  - Id: ATT00019
-                    Name: Domain
-                    Reference: TYP00001
-                  - Id: ATT00022
-                    Name: Reference
-                    Reference: TYP00005
+                  - Name: Id
+                    Domain: IDENTIFIER
+                  - Name: Name
+                    Domain: NAME
+                  - Name: Domain
+                    ReferenceType: INFORMATION_TYPE
+                  - Name: Reference
+                    ReferenceType: TYPE
 
-  - Id: BOT00003
-    Name: SYSTEM
+  - Name: SYSTEM
     TYPE:
-      - Id: TYP00007
-        Name: SYSTEM
+      - Name: SYSTEM
         Code: SYST
         ATTRIBUTE:
-          - Id: ATT00020
-            Name: Id
-            Domain: INF00001
-          - Id: ATT00021
-            Name: Name
-            Domain: INF00002
+          - Name: Id
+            Domain: IDENTIFIER
+          - Name: Name
+            Domain: NAME

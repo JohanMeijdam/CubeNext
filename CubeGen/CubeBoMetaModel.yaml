@@ -7,11 +7,11 @@ CUBEMODEL:
 
     - Id: MT00001
       Name: INFORMATION_TYPE
+      Key: Name
 
       PROPERTY:
         - Name: Id
           DataType: STRING
-          Required: true
 
         - Name: Name
           DataType: STRING
@@ -28,7 +28,6 @@ CUBEMODEL:
           PROPERTY:
             - Name: Id
               DataType: STRING
-              Required: true
 
             - Name: Name
               DataType: STRING
@@ -57,7 +56,6 @@ CUBEMODEL:
               PROPERTY:
                 - Name: Id
                   DataType: STRING
-                  Required: true
 
                 - Name: Code
                   DataType: STRING
@@ -72,7 +70,6 @@ CUBEMODEL:
       PROPERTY:
         - Name: Id
           DataType: STRING
-          Required: true
 
         - Name: Name
           DataType: STRING
@@ -83,11 +80,11 @@ CUBEMODEL:
         - Id: MT00005
           Name: TYPE
           Recursive: true
+          Key: Name
 
           PROPERTY:
             - Name: Id
               DataType: STRING
-              Required: true
 
             - Name: Name
               DataType: STRING
@@ -104,11 +101,11 @@ CUBEMODEL:
 
             - Id: MT00006
               Name: ATTRIBUTE
+              ExactlyOne: [Domain, ReferenceType]
 
               PROPERTY:
                 - Name: Id
                   DataType: STRING
-                  Required: true
 
                 - Name: Name
                   DataType: STRING
@@ -118,13 +115,16 @@ CUBEMODEL:
                   DataType: REFERENCE
                   Reference: INFORMATION_TYPE
 
+                - Name: ReferenceType
+                  DataType: REFERENCE
+                  Reference: TYPE
+
     - Id: MT00007
       Name: SYSTEM
 
       PROPERTY:
         - Name: Id
           DataType: STRING
-          Required: true
 
         - Name: Name
           DataType: STRING

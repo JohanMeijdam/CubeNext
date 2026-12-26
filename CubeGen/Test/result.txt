@@ -1,8 +1,8 @@
 Information types:
-INF00001 Postcode [Nederlandse postcode]
+Postcode [Nederlandse postcode]
   NummerDeel: INTEGER(4)
   LetterDeel: STRING(2)
-INF00002 Status []
+Status []
   Code: STRING(1)
     A = Actief
     I = Inactief
@@ -15,6 +15,7 @@ Klant
       Postcode: Postcode NummerDeel:INTEGER LetterDeel:STRING
 Order
   Order (ORD)
+    Klant: -> Klant (KLN)
 
 Omzettingen:
 KLANT_BEHEER KLANT_BEHEER klant_beheer KlantBeheer KLANT_BEHEER klant_beheer

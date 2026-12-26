@@ -33,7 +33,7 @@ def load_meta(path):
     """Leest het metamodel (CUBEMODEL met geneste META_TYPEs)."""
     with open(path, encoding="utf-8") as handle:
         data = yaml.load(handle, Loader=yaml.BaseLoader)
-    names, references = set(), []
+    names, references, keyed = set(), [], set()
 
     def allow(item, keys, where):
         if not isinstance(item, dict):
@@ -45,7 +45,7 @@ def load_meta(path):
     def convert(meta_types):
         result = {}
         for meta_type in meta_types:
-            allow(meta_type, ["Id", "Name", "Recursive", "PROPERTY", "META_TYPE"], "META_TYPE")
+            allow(meta_type, ["Id", "Name", "Recursive", "Key", "ExactlyOne", "PROPERTY", "META_TYPE"], "META_TYPE")
             name = meta_type.get("Name")
             if not name or name in result:
                 raise ModelError(f"Metamodel: META_TYPE zonder of met dubbele Name: {name}")
@@ -69,6 +69,17 @@ def load_meta(path):
                     definition.setdefault("rules", {})[key] = rule
                 else:
                     raise ModelError(f"Metamodel: onbekend DataType '{data_type}' bij {name}.{key}")
+            key = meta_type.get("Key")
+            if key:
+                if key not in definition["properties"]:
+                    raise ModelError(f"Metamodel: Key '{key}' is geen property van {name}")
+                definition["properties"][key]["required"] = True
+                definition["key"] = key
+                keyed.add(name)
+            group = meta_type.get("ExactlyOne", [])
+            if not isinstance(group, list) or any(item not in definition.get("rules", {}) for item in group):
+                raise ModelError(f"Metamodel: ExactlyOne van {name} moet een lijst van eigen properties zijn")
+            definition["exactly_one"] = group
             definition["children"] = convert(meta_type.get("META_TYPE", []))
             if meta_type.get("Recursive") == "true":
                 definition["children"][name] = definition
@@ -82,17 +93,18 @@ def load_meta(path):
     for target in references:
         if target not in names:
             raise ModelError(f"Metamodel: Reference naar onbekend type '{target}'")
-    return meta
+    return meta, keyed
 
 
 class YamlModel(Model):
     def __init__(self, meta_path):
         super().__init__()
-        self.meta = load_meta(meta_path)
+        self.meta, self.keyed = load_meta(meta_path)
         self.nodes[0].values = {}
         self.errors = []
         self.types = {}      # nodenummer -> typenaam
         self.ids = {}        # Id -> nodenummer
+        self.keys = {}       # (type, naam) -> nodenummer
         self.pointers = []   # (pointernode, doeltype, pad)
 
     def read(self, path):
@@ -108,11 +120,19 @@ class YamlModel(Model):
                 self.errors.append(f"Onbekend type '{tag}'")
 
         for index, target_type, where in self.pointers:
-            target = self.ids.get(self.nodes[index].string)
+            value = self.nodes[index].string
+            if target_type in self.keyed:
+                target = self.keys.get((target_type, value))
+            else:
+                target = self.ids.get(value)
             if target is None:
-                self.errors.append(f"{where}: verwijzing '{self.nodes[index].string}' niet gevonden")
+                self.errors.append(f"{where}: verwijzing naar {target_type} '{value}' niet gevonden")
             elif self.types[target] != target_type:
                 self.errors.append(f"{where}: verwijst naar {self.types[target]}, verwacht {target_type}")
+            else:
+                # resolve_references zoekt op node.id
+                self.nodes[target].id = self.nodes[target].id or f"#{target}"
+                self.nodes[index].string = self.nodes[target].id
         if self.errors:
             raise ModelError("\n".join(self.errors))
         self.resolve_references()
@@ -178,6 +198,18 @@ class YamlModel(Model):
                                    f"(wel: {', '.join(rule['codes'])})")
             elif not DATA_TYPES[rule["type"]](value):
                 self.errors.append(f"{where}: {name} '{value}' is geen {rule['type']}")
+
+        group = meta.get("exactly_one", [])
+        if group and sum(1 for name in group if item.get(name)) != 1:
+            self.errors.append(f"{where}: vul precies een van {', '.join(group)} in")
+
+        unique = meta.get("key")
+        value = item.get(unique) if unique else None
+        if isinstance(value, str) and value:
+            if (tag, value) in self.keys:
+                self.errors.append(f"{where}: {tag} met {unique} '{value}' bestaat al")
+            else:
+                self.keys[(tag, value)] = index
 
         for key, value in item.items():
             if key in children:

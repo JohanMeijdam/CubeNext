@@ -1,76 +1,63 @@
 INFORMATION_TYPE:
-  - Id: INF00001
-    Name: Postcode
+  - Name: Postcode
     Description: Nederlandse postcode
 
     INFORMATION_TYPE_ELEMENT:
-      - Id: ITE00001
-        Name: NummerDeel
+      - Name: NummerDeel
         DataType: INTEGER
         Length: 4
 
-      - Id: ITE00002
-        Name: LetterDeel
+      - Name: LetterDeel
         DataType: STRING
         Length: 2
 
-  - Id: INF00002
-    Name: Status
+  - Name: Status
 
     INFORMATION_TYPE_ELEMENT:
-      - Id: ITE00003
-        Name: Code
+      - Name: Code
         DataType: STRING
         Length: 1
 
         PERMITTED_VALUE:
-          - Id: PMV00001
-            Code: A
+          - Code: A
             Description: Actief
 
-          - Id: PMV00002
-            Code: I
+          - Code: I
             Description: Inactief
 
 SYSTEM:
-  - Id: SYS00001
-    Name: KLANT_BEHEER
+  - Name: KLANT_BEHEER
 
-  - Id: SYS00002
-    Name: order_regel
+  - Name: order_regel
 
-  - Id: SYS00003
-    Name: XMLBestand
+  - Name: XMLBestand
 
 BUSINESS_OBJECT_TYPE:
-  - Id: BOT00001
-    Name: Klant
+  - Name: Klant
 
     TYPE:
-      - Id: TYP00001
-        Name: Klant
+      - Name: Klant
         Code: KLN
 
         ATTRIBUTE:
-          - Id: ATT00001
-            Name: Status
-            Domain: INF00002
+          - Name: Status
+            Domain: Status
 
         TYPE:
-          - Id: TYP00002
-            Name: Adres
+          - Name: Adres
             Code: ADR
             Cardinality: "0..*"
 
             ATTRIBUTE:
-              - Id: ATT00002
-                Name: Postcode
-                Domain: INF00001
+              - Name: Postcode
+                Domain: Postcode
 
-  - Id: BOT00002
-    Name: Order
+  - Name: Order
 
     TYPE:
-      - Id: TYP00003
-        Name: Order
+      - Name: Order
         Code: ORD
+
+        ATTRIBUTE:
+          - Name: Klant
+            ReferenceType: Klant

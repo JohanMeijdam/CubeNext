@@ -1,61 +1,48 @@
 INFORMATION_TYPE:
-  - Id: INF00001
-    Name: Postcode
+  - Name: Postcode
 
     INFORMATION_TYPE_ELEMENT:
-      - Id: ITE00001
-        Name: NummerDeel
+      - Name: NummerDeel
         DataType: INTEGER
         Length: 4
 
-      - Id: ITE00002
-        Name: LetterDeel
+      - Name: LetterDeel
         DataType: STRING
         Length: 2
 
-  - Id: INF00002
-    Name: Klantnummer
+  - Name: Klantnummer
 
     INFORMATION_TYPE_ELEMENT:
-      - Id: ITE00003
-        Name: Nummer
+      - Name: Nummer
         DataType: INTEGER
         Length: 8
 
 BUSINESS_OBJECT_TYPE:
-  - Id: BOT00001
-    Name: Klant
+  - Name: Klant
 
     TYPE:
-      - Id: TYP00001
-        Name: Klant
+      - Name: Klant
         Code: KLN
 
         TYPE:
-          - Id: TYP00002
-            Name: Adres
+          - Name: Adres
             Code: ADR
             Cardinality: "0..*"
 
             ATTRIBUTE:
-              - Id: ATT00001
-                Name: Postcode
-                Domain: INF00001
+              - Name: Postcode
+                Domain: Postcode
 
-  - Id: BOT00002
-    Name: Order
+  - Name: Order
 
     TYPE:
-      - Id: TYP00003
-        Name: Order
+      - Name: Order
         Code: ORD
 
-  - Id: BOT00003
-    Name: Produkt
+  - Name: Produkt
 
     TYPE:
-      - Id: TYP00004
-        Name: Produkt
+      - Name: Produkt
         Code: PRD
 
 

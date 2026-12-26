@@ -58,6 +58,8 @@ CUBEMODEL:
 |---|---|
 | `META_TYPE` | A node type; nesting defines which child types are allowed |
 | `Recursive: true` | The type may contain itself |
+| `Key` | Property that identifies a node of this type: required, unique in the whole model and used by references |
+| `ExactlyOne` | List of properties of which exactly one must have a value |
 | `PROPERTY` | A property of the type |
 | `DataType` | `STRING` (default), `INTEGER`, `DECIMAL`, `DATE` (`YYYY-MM-DD`) or `REFERENCE` |
 | `Required: true` | The property must have a value |
@@ -70,15 +72,13 @@ A model is a YAML file. A key with a list creates child nodes of that type; othe
 
 ```yaml
 BUSINESS_OBJECT_TYPE:
-  - Id: BOT00001
-    Name: Customer
+  - Name: Customer
     TYPE:
-      - Id: TYP00001
-        Name: Customer
+      - Name: Customer
         Code: CUS
 ```
 
-A reference holds the `Id` of the target node, for example `Domain: INF00001`. Each `Id` must be unique within the model.
+A reference holds the `Key` value of the target node, for example `Domain: Postcode` or `ReferenceType: Customer`. If the target type has no `Key`, the reference holds its `Id`. `Id` is optional; when used, it must be unique within the model.
 
 ## Templates
 
@@ -126,7 +126,7 @@ A reference cannot be used as a value: `<<ATTRIBUTE.Domain>>` is an error.
 - Type and property names are case-sensitive.
 - `<<TAG>>` without a property is an error.
 - Loop tags and properties are checked against the meta model before generating, even if a loop has no items.
-- Model errors (missing or invalid values, unknown keys, duplicate or unresolved ids) are reported together.
+- Model errors (missing or invalid values, unknown keys, duplicate names or ids, unresolved references) are reported together.
 
 ## Not yet supported
 
