@@ -53,7 +53,7 @@ BUSINESS_OBJECT_TYPE:
   - Name: INFORMATION_TYPE
     TYPE:
       - Name: INFORMATION_TYPE
-        Code: INF
+        Code: ITP
         ATTRIBUTE:
           - Name: Name
             Domain: NAME
@@ -71,7 +71,7 @@ BUSINESS_OBJECT_TYPE:
                 Domain: LENGTH
             TYPE:
               - Name: PERMITTED_VALUE
-                Code: PMV
+                Code: VAL
                 ATTRIBUTE:
                   - Name: Code
                     Domain: CODE
@@ -97,7 +97,7 @@ BUSINESS_OBJECT_TYPE:
                 Domain: CARDINALITY
             TYPE:
               - Name: ATTRIBUTE
-                Code: ATT
+                Code: ATB
                 ATTRIBUTE:
                   - Name: Name
                     Domain: NAME
