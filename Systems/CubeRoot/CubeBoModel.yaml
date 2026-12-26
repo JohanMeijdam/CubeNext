@@ -13,6 +13,7 @@ INFORMATION_TYPE:
     INFORMATION_TYPE_ELEMENT:
       - Name: CODE
         DataType: STRING
+        Length: 3
 
   - Name: DESCRIPTION
     Description: Description
@@ -52,7 +53,7 @@ BUSINESS_OBJECT_TYPE:
   - Name: INFORMATION_TYPE
     TYPE:
       - Name: INFORMATION_TYPE
-        Code: INFT
+        Code: INF
         ATTRIBUTE:
           - Name: Name
             Domain: NAME
@@ -60,7 +61,7 @@ BUSINESS_OBJECT_TYPE:
             Domain: DESCRIPTION
         TYPE:
           - Name: INFORMATION_TYPE_ELEMENT
-            Code: INFE
+            Code: ITE
             ATTRIBUTE:
               - Name: Name
                 Domain: NAME
@@ -70,7 +71,7 @@ BUSINESS_OBJECT_TYPE:
                 Domain: LENGTH
             TYPE:
               - Name: PERMITTED_VALUE
-                Code: PVAL
+                Code: PMV
                 ATTRIBUTE:
                   - Name: Code
                     Domain: CODE
@@ -80,13 +81,13 @@ BUSINESS_OBJECT_TYPE:
   - Name: BUSINESS_OBJECT_TYPE
     TYPE:
       - Name: BUSINESS_OBJECT_TYPE
-        Code: BOBT
+        Code: BOT
         ATTRIBUTE:
           - Name: Name
             Domain: NAME
         TYPE:
           - Name: TYPE
-            Code: TYPE
+            Code: TYP
             ATTRIBUTE:
               - Name: Name
                 Domain: NAME
@@ -96,7 +97,7 @@ BUSINESS_OBJECT_TYPE:
                 Domain: CARDINALITY
             TYPE:
               - Name: ATTRIBUTE
-                Code: ATTR
+                Code: ATT
                 ATTRIBUTE:
                   - Name: Name
                     Domain: NAME
@@ -108,7 +109,7 @@ BUSINESS_OBJECT_TYPE:
   - Name: SYSTEM
     TYPE:
       - Name: SYSTEM
-        Code: SYST
+        Code: SYS
         ATTRIBUTE:
           - Name: Name
             Domain: NAME
