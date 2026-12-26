@@ -45,7 +45,7 @@ def load_meta(path):
     def convert(meta_types):
         result = {}
         for meta_type in meta_types:
-            allow(meta_type, ["Id", "Name", "Recursive", "Key", "ExactlyOne", "PROPERTY", "META_TYPE"], "META_TYPE")
+            allow(meta_type, ["Name", "Recursive", "Key", "ExactlyOne", "PROPERTY", "META_TYPE"], "META_TYPE")
             name = meta_type.get("Name")
             if not name or name in result:
                 raise ModelError(f"Metamodel: META_TYPE zonder of met dubbele Name: {name}")
@@ -88,11 +88,13 @@ def load_meta(path):
 
     if not isinstance(data, dict) or "CUBEMODEL" not in data:
         raise ModelError("Metamodel: CUBEMODEL ontbreekt")
-    allow(data["CUBEMODEL"], ["Id", "Name", "Version", "META_TYPE"], "CUBEMODEL")
+    allow(data["CUBEMODEL"], ["Name", "Version", "META_TYPE"], "CUBEMODEL")
     meta = convert(data["CUBEMODEL"].get("META_TYPE", []))
     for target in references:
         if target not in names:
             raise ModelError(f"Metamodel: Reference naar onbekend type '{target}'")
+        if target not in keyed:
+            raise ModelError(f"Metamodel: Reference naar \'{target}\' zonder Key")
     return meta, keyed
 
 
@@ -103,7 +105,6 @@ class YamlModel(Model):
         self.nodes[0].values = {}
         self.errors = []
         self.types = {}      # nodenummer -> typenaam
-        self.ids = {}        # Id -> nodenummer
         self.keys = {}       # (type, naam) -> nodenummer
         self.pointers = []   # (pointernode, doeltype, pad)
 
@@ -121,14 +122,9 @@ class YamlModel(Model):
 
         for index, target_type, where in self.pointers:
             value = self.nodes[index].string
-            if target_type in self.keyed:
-                target = self.keys.get((target_type, value))
-            else:
-                target = self.ids.get(value)
+            target = self.keys.get((target_type, value))
             if target is None:
                 self.errors.append(f"{where}: verwijzing naar {target_type} '{value}' niet gevonden")
-            elif self.types[target] != target_type:
-                self.errors.append(f"{where}: verwijst naar {self.types[target]}, verwacht {target_type}")
             else:
                 # resolve_references zoekt op node.id
                 self.nodes[target].id = self.nodes[target].id or f"#{target}"
@@ -216,13 +212,6 @@ class YamlModel(Model):
                 self.add_list(index, key, value, children[key], f"{where}.{key}")
             elif not isinstance(value, str):
                 self.errors.append(f"{where}: onbekend kindtype of geen tekstwaarde bij '{key}'")
-            elif key == "Id":
-                if value in self.ids:
-                    self.errors.append(f"{where}: dubbele Id '{value}'")
-                else:
-                    self.ids[value] = index
-                    node.id = value
-                    node.values["Id"] = value
             elif key in properties:
                 node.values[key] = value
             elif key in references:

@@ -12,7 +12,7 @@ CubeNext contains CubeGen, a model-driven text generator written in Python. It i
 
 - Type and property names are case-sensitive.
 - Templates refer to properties by name (`<<TYPE.Name>>`), never by position.
-- The meta model defines what a model may contain. Do not hard-code type or property names in the generator. `Id` and `Name` are the exceptions.
+- The meta model defines what a model may contain. Do not hard-code type or property names in the generator. `Name` is the exception.
 - Errors must be clear and must not be silently ignored.
 
 ## Conventions

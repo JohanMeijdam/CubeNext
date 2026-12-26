@@ -2,12 +2,6 @@
 
 INFORMATION_TYPE:
 
-  - Name: IDENTIFIER
-    Description: Unique key of a node
-    INFORMATION_TYPE_ELEMENT:
-      - Name: IDENTIFIER
-        DataType: STRING
-
   - Name: NAME
     Description: Name
     INFORMATION_TYPE_ELEMENT:
@@ -60,8 +54,6 @@ BUSINESS_OBJECT_TYPE:
       - Name: INFORMATION_TYPE
         Code: INFT
         ATTRIBUTE:
-          - Name: Id
-            Domain: IDENTIFIER
           - Name: Name
             Domain: NAME
           - Name: Description
@@ -70,8 +62,6 @@ BUSINESS_OBJECT_TYPE:
           - Name: INFORMATION_TYPE_ELEMENT
             Code: INFE
             ATTRIBUTE:
-              - Name: Id
-                Domain: IDENTIFIER
               - Name: Name
                 Domain: NAME
               - Name: DataType
@@ -82,8 +72,6 @@ BUSINESS_OBJECT_TYPE:
               - Name: PERMITTED_VALUE
                 Code: PVAL
                 ATTRIBUTE:
-                  - Name: Id
-                    Domain: IDENTIFIER
                   - Name: Code
                     Domain: CODE
                   - Name: Description
@@ -94,16 +82,12 @@ BUSINESS_OBJECT_TYPE:
       - Name: BUSINESS_OBJECT_TYPE
         Code: BOBT
         ATTRIBUTE:
-          - Name: Id
-            Domain: IDENTIFIER
           - Name: Name
             Domain: NAME
         TYPE:
           - Name: TYPE
             Code: TYPE
             ATTRIBUTE:
-              - Name: Id
-                Domain: IDENTIFIER
               - Name: Name
                 Domain: NAME
               - Name: Code
@@ -114,8 +98,6 @@ BUSINESS_OBJECT_TYPE:
               - Name: ATTRIBUTE
                 Code: ATTR
                 ATTRIBUTE:
-                  - Name: Id
-                    Domain: IDENTIFIER
                   - Name: Name
                     Domain: NAME
                   - Name: Domain
@@ -128,7 +110,5 @@ BUSINESS_OBJECT_TYPE:
       - Name: SYSTEM
         Code: SYST
         ATTRIBUTE:
-          - Name: Id
-            Domain: IDENTIFIER
           - Name: Name
             Domain: NAME

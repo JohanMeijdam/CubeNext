@@ -37,17 +37,15 @@ This generates `test.txt` from `Templates/Test.cgt`.
 
 ## Meta model
 
-The meta model defines what a model may contain. It starts with `CUBEMODEL` (`Id`, `Name`, `Version`) and holds nested `META_TYPE` entries.
+The meta model defines what a model may contain. It starts with `CUBEMODEL` (`Name`, `Version`) and holds nested `META_TYPE` entries.
 
 ```yaml
 CUBEMODEL:
-  Id: CM00001
   Name: Example
   Version: "1.0"
 
   META_TYPE:
-    - Id: MT00001
-      Name: TYPE
+    - Name: TYPE
       Recursive: true
       PROPERTY:
         - Name: Name
@@ -78,7 +76,7 @@ BUSINESS_OBJECT_TYPE:
         Code: CUS
 ```
 
-A reference holds the `Key` value of the target node, for example `Domain: Postcode` or `ReferenceType: Customer`. If the target type has no `Key`, the reference holds its `Id`. `Id` is optional; when used, it must be unique within the model.
+A reference holds the `Key` value of the target node, for example `Domain: Postcode` or `ReferenceType: Customer`. The target type must have a `Key`.
 
 ## Templates
 
@@ -126,7 +124,7 @@ A reference cannot be used as a value: `<<ATTRIBUTE.Domain>>` is an error.
 - Type and property names are case-sensitive.
 - `<<TAG>>` without a property is an error.
 - Loop tags and properties are checked against the meta model before generating, even if a loop has no items.
-- Model errors (missing or invalid values, unknown keys, duplicate names or ids, unresolved references) are reported together.
+- Model errors (missing or invalid values, unknown keys, duplicate names, unresolved references) are reported together.
 
 ## Not yet supported
 

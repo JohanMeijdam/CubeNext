@@ -1,18 +1,13 @@
 CUBEMODEL:
-  Id: CM00001
   Name: CubeNext
   Version: "1.0"
 
   META_TYPE:
 
-    - Id: MT00001
-      Name: INFORMATION_TYPE
+    - Name: INFORMATION_TYPE
       Key: Name
 
       PROPERTY:
-        - Name: Id
-          DataType: STRING
-
         - Name: Name
           DataType: STRING
           Required: true
@@ -22,13 +17,9 @@ CUBEMODEL:
 
       META_TYPE:
 
-        - Id: MT00002
-          Name: INFORMATION_TYPE_ELEMENT
+        - Name: INFORMATION_TYPE_ELEMENT
 
           PROPERTY:
-            - Name: Id
-              DataType: STRING
-
             - Name: Name
               DataType: STRING
               Required: true
@@ -50,13 +41,9 @@ CUBEMODEL:
 
           META_TYPE:
 
-            - Id: MT00003
-              Name: PERMITTED_VALUE
+            - Name: PERMITTED_VALUE
 
               PROPERTY:
-                - Name: Id
-                  DataType: STRING
-
                 - Name: Code
                   DataType: STRING
                   Required: true
@@ -64,28 +51,20 @@ CUBEMODEL:
                 - Name: Description
                   DataType: STRING
 
-    - Id: MT00004
-      Name: BUSINESS_OBJECT_TYPE
+    - Name: BUSINESS_OBJECT_TYPE
 
       PROPERTY:
-        - Name: Id
-          DataType: STRING
-
         - Name: Name
           DataType: STRING
           Required: true
 
       META_TYPE:
 
-        - Id: MT00005
-          Name: TYPE
+        - Name: TYPE
           Recursive: true
           Key: Name
 
           PROPERTY:
-            - Name: Id
-              DataType: STRING
-
             - Name: Name
               DataType: STRING
               Required: true
@@ -99,14 +78,10 @@ CUBEMODEL:
 
           META_TYPE:
 
-            - Id: MT00006
-              Name: ATTRIBUTE
+            - Name: ATTRIBUTE
               ExactlyOne: [Domain, ReferenceType]
 
               PROPERTY:
-                - Name: Id
-                  DataType: STRING
-
                 - Name: Name
                   DataType: STRING
                   Required: true
@@ -119,13 +94,9 @@ CUBEMODEL:
                   DataType: REFERENCE
                   Reference: TYPE
 
-    - Id: MT00007
-      Name: SYSTEM
+    - Name: SYSTEM
 
       PROPERTY:
-        - Name: Id
-          DataType: STRING
-
         - Name: Name
           DataType: STRING
           Required: true
