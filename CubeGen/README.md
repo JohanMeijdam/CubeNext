@@ -155,6 +155,10 @@ A reference cannot be used as a value: `<<ATTRIBUTE.Domain>>` is an error.
 | `LAST` | the node is the last one of the loop |
 | `COUNT()>1` | the loop has more than one node |
 | `COUNT(TYPE)>1` | the node has more than one child of type `TYPE`; a reference property counts as 0 or 1 |
+| `TAG.Property=value` | the property of the node in the loop over `TAG` has this value |
+| `.Property=value` | the same for the current node |
+
+`[[IF,TAG:.Property=value]]` is the same as `[[IF:TAG.Property=value]]`. Values are case-sensitive, and an empty value matches a property without a value.
 
 `COUNT` compares with `=`, `>` or `<`. A `!` in front negates a condition, for example `!LAST`. `AND` and `OR` are not supported; nest `IF` blocks for `AND`.
 

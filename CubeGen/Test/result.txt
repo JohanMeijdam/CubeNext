@@ -32,4 +32,8 @@ Elementen:
 Klant.Status = Code
 Adres.PostcodeNummerDeel = NummerDeel
 Adres.PostcodeLetterDeel = LetterDeel
+Sleutels:
+Postcode a b c
+Status geen
+Klant geen
 Einde

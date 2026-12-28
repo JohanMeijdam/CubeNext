@@ -3,9 +3,10 @@
 import re
 
 TOKEN = re.compile(r"(\[\[.*?\]\]|<<[^<>\n]*>>)", re.DOTALL)
-# IF[,TAG]:[!]FIRST | [!]LAST | [!]COUNT([TYPE]) =|>|< getal
+# IF[,TAG]:[!]FIRST | [!]LAST | [!]COUNT([TYPE]) =|>|< getal | [!][TAG].Property=waarde
 CONDITION = re.compile(r"IF(?:,(?P<tag>\w+))?:\s*(?P<negate>!)?\s*(?:(?P<position>FIRST|LAST)|"
-                       r"COUNT\(\s*(?P<child>\w*)\s*\)\s*(?P<operator>[=<>])\s*(?P<number>\d+))\s*")
+                       r"COUNT\(\s*(?P<child>\w*)\s*\)\s*(?P<operator>[=<>])\s*(?P<number>\d+)|"
+                       r"(?P<owner>\w*)\.(?P<property>\w+)\s*=\s*(?P<value>.*?))\s*")
 
 
 class TemplateError(Exception):
@@ -74,9 +75,9 @@ def parse(text):
                 stack.pop()
             elif command.partition(":")[0] == "IF":
                 match = CONDITION.fullmatch(part[2:-2])
-                if not match:
+                if not match or (match["tag"] and match["owner"]):
                     raise TemplateError(f"Regel {line}: {part}: ongeldige conditie (wel: FIRST, LAST, "
-                                        f"COUNT() of COUNT(TYPE) met =, > of <, eventueel met !)")
+                                        f"COUNT() of COUNT(TYPE) met =, > of <, of TAG.Property=waarde, eventueel met !)")
                 inner = []
                 body.append(("if", line, match.groupdict(), inner))
                 stack.append(("IF", line, inner))
@@ -107,6 +108,10 @@ def check(tree, meta, active, loops=frozenset()):
         elif kind == "if":
             condition, inner = item[2], item[3]
             tag, child = condition["tag"], condition["child"]
+            if condition["property"]:
+                check_property(condition, meta, active, line)
+                check(inner, meta, active, loops)
+                continue
             if tag and tag not in active:
                 raise TemplateError(f"Regel {line}: IF,{tag}: '{tag}' is hier niet actief")
             if (condition["position"] or child == "") and (tag or "") not in loops:
@@ -127,6 +132,22 @@ def check(tree, meta, active, loops=frozenset()):
             else:
                 raise TemplateError(f"Regel {line}: LOOP,{tag}: '{tag}' komt hier niet voor in het metamodel")
             check(inner, meta, {**active, tag: child, "": child}, loops | {tag, ""})
+
+
+def check_property(condition, meta, active, line):
+    """Controleert TAG.Property=waarde; zonder TAG geldt de huidige node."""
+    tag, name = condition["tag"] or condition["owner"], condition["property"]
+    value = condition["value"]
+    if tag not in active:
+        what = f"'{tag}' is hier niet actief" if tag else "er is hier geen huidige node"
+        raise TemplateError(f"Regel {line}: IF: {what}")
+    if name in active[tag].get("references", {}):
+        raise TemplateError(f"Regel {line}: IF: {name} is een verwijzing en heeft geen waarde")
+    if name not in active[tag].get("properties", {}):
+        raise TemplateError(f"Regel {line}: IF: onbekende property '{name}'")
+    codes = active[tag]["properties"][name]["codes"]
+    if codes and value and value not in codes:
+        raise TemplateError(f"Regel {line}: IF: '{value}' is geen waarde van {name} (wel: {', '.join(codes)})")
 
 
 def find_type(types, name, seen=None):
@@ -158,7 +179,10 @@ def children(model, parent, tag):
 def evaluate(condition, model, context, places):
     """Bepaalt of een IF-conditie waar is; zonder TAG geldt de binnenste LOOP."""
     tag = condition["tag"] or ""
-    if condition["position"]:
+    if condition["property"]:
+        node = context[tag or condition["owner"]]
+        result = model.nodes[node].values.get(condition["property"], "") == condition["value"]
+    elif condition["position"]:
         position, count = places[tag]
         result = position == (1 if condition["position"] == "FIRST" else count)
     else:
