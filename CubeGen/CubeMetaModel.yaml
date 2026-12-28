@@ -28,13 +28,13 @@ CUBEMODEL:
               Required: true
               VALUE:
                 - Code: STRING
-                  Description: Tekst
+                  Description: Text
                 - Code: INTEGER
-                  Description: Geheel getal
+                  Description: Integer number
                 - Code: DECIMAL
-                  Description: Decimaal getal
+                  Description: Decimal number
                 - Code: DATE
-                  Description: Datum
+                  Description: Date
 
             - Name: Length
               DataType: INTEGER
@@ -109,9 +109,9 @@ CUBEMODEL:
 
                       VALUE:
                         - Code: Y
-                          Description: Wel onderdeel
+                          Description: Included
                         - Code: N
-                          Description: Geen onderdeel
+                          Description: Not included
 
                   META_TYPE:
 
