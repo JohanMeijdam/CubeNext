@@ -39,6 +39,11 @@ BUSINESS_OBJECT_TYPE:
       - Name: Klant
         Code: KLN
 
+        TYPE_SPECIALISATION_GROUP:
+          - Name: SOORT
+            TYPE_SPECIALISATION:
+              - Name: ZAKELIJK
+
         ATTRIBUTE:
           - Name: Status
             Domain: Status
@@ -58,6 +63,16 @@ BUSINESS_OBJECT_TYPE:
       - Name: Order
         Code: ORD
 
+        TYPE_SPECIALISATION_GROUP:
+          - Name: SOORT
+            TYPE_SPECIALISATION:
+              - Name: SPOED
+
         ATTRIBUTE:
           - Name: Klant
             ReferenceType: Klant
+            RESTRICTION_TYPE_SPECIFICATION:
+              - TypeSpecialisationGroup: SOORT
+                Included: Y
+                TYPE_SPECIALISATION_REFERENCE:
+                  - TypeSpecialisation: SPOED

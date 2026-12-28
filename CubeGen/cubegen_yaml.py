@@ -33,7 +33,7 @@ def load_meta(path):
     """Leest het metamodel (CUBEMODEL met geneste META_TYPEs)."""
     with open(path, encoding="utf-8") as handle:
         data = yaml.load(handle, Loader=yaml.BaseLoader)
-    names, references, keyed = set(), [], set()
+    names, references, keyed, scopes = set(), [], {}, []
 
     def allow(item, keys, where):
         if not isinstance(item, dict):
@@ -45,7 +45,7 @@ def load_meta(path):
     def convert(meta_types):
         result = {}
         for meta_type in meta_types:
-            allow(meta_type, ["Name", "Recursive", "Key", "ExactlyOne", "PROPERTY", "META_TYPE"], "META_TYPE")
+            allow(meta_type, ["Name", "Recursive", "Key", "KeyScope", "ExactlyOne", "PROPERTY", "META_TYPE"], "META_TYPE")
             name = meta_type.get("Name")
             if not name or name in result:
                 raise ModelError(f"Metamodel: META_TYPE zonder of met dubbele Name: {name}")
@@ -75,7 +75,11 @@ def load_meta(path):
                     raise ModelError(f"Metamodel: Key '{key}' is geen property van {name}")
                 definition["properties"][key]["required"] = True
                 definition["key"] = key
-                keyed.add(name)
+                keyed[name] = meta_type.get("KeyScope")
+            if meta_type.get("KeyScope"):
+                if not key:
+                    raise ModelError(f"Metamodel: KeyScope zonder Key bij {name}")
+                scopes.append(meta_type["KeyScope"])
             group = meta_type.get("ExactlyOne", [])
             if not isinstance(group, list) or any(item not in definition.get("rules", {}) for item in group):
                 raise ModelError(f"Metamodel: ExactlyOne van {name} moet een lijst van eigen properties zijn")
@@ -95,6 +99,9 @@ def load_meta(path):
             raise ModelError(f"Metamodel: Reference naar onbekend type '{target}'")
         if target not in keyed:
             raise ModelError(f"Metamodel: Reference naar \'{target}\' zonder Key")
+    for scope in scopes:
+        if scope not in names:
+            raise ModelError(f"Metamodel: KeyScope naar onbekend type '{scope}'")
     return meta, keyed
 
 
@@ -105,7 +112,8 @@ class YamlModel(Model):
         self.nodes[0].values = {}
         self.errors = []
         self.types = {}      # nodenummer -> typenaam
-        self.keys = {}       # (type, naam) -> nodenummer
+        self.keys = {}       # (type, bereik, naam) -> nodenummer
+        self.refs = {}       # nodenummer -> {doeltype: pointernode}
         self.pointers = []   # (pointernode, doeltype, pad)
 
     def read(self, path):
@@ -120,15 +128,45 @@ class YamlModel(Model):
             else:
                 self.errors.append(f"Onbekend type '{tag}'")
 
-        for index, target_type, where in self.pointers:
-            value = self.nodes[index].string
-            target = self.keys.get((target_type, value))
-            if target is None:
-                self.errors.append(f"{where}: verwijzing naar {target_type} '{value}' niet gevonden")
-            else:
+        info = {index: (target_type, where) for index, target_type, where in self.pointers}
+        targets = {}
+
+        def resolve(pointer):
+            """Zoekt het doel van een verwijzing, binnen het bereik van het doeltype."""
+            if pointer not in targets:
+                targets[pointer] = None   # voorkomt eindeloze recursie
+                target_type, where = info[pointer]
+                value = self.nodes[pointer].string
+                scope_type = self.keyed[target_type]
+                scope = 0
+                if scope_type:
+                    # eerst een omsluitende node van het type, anders een verwijzing ernaar
+                    scope = self.owner(pointer)
+                    while scope and self.types[scope] != scope_type:
+                        scope = self.owner(scope)
+                    node = self.owner(pointer)
+                    while not scope and node:
+                        if scope_type in self.refs.get(node, {}):
+                            scope = resolve(self.refs[node][scope_type])
+                            break
+                        node = self.owner(node)
+                    if scope == 0:
+                        self.errors.append(f"{where}: geen {scope_type} bekend om '{value}' in te zoeken")
+                    if not scope:
+                        return None
+                targets[pointer] = self.keys.get((target_type, scope, value))
+                if targets[pointer] is None:
+                    within = f" binnen {scope_type}" if scope_type else ""
+                    self.errors.append(f"{where}: verwijzing naar {target_type} '{value}' niet gevonden{within}")
+            return targets[pointer]
+
+        for pointer in info:
+            resolve(pointer)
+        for pointer, target in targets.items():
+            if target is not None:
                 # resolve_references zoekt op node.id
                 self.nodes[target].id = self.nodes[target].id or f"#{target}"
-                self.nodes[index].string = self.nodes[target].id
+                self.nodes[pointer].string = self.nodes[target].id
         if self.errors:
             raise ModelError("\n".join(self.errors))
         self.resolve_references()
@@ -136,6 +174,10 @@ class YamlModel(Model):
             if not isinstance(node.values, dict):
                 node.values = {}
         return self
+
+    def owner(self, index):
+        """De node waar index onder hangt (0 is de root)."""
+        return self.nodes[self.nodes[index].parent].parent
 
     def add_node(self, parent, tag, kind, string):
         """Voegt onder parent een waarde- of pointernode toe, met zo nodig de tagnode."""
@@ -202,10 +244,16 @@ class YamlModel(Model):
         unique = meta.get("key")
         value = item.get(unique) if unique else None
         if isinstance(value, str) and value:
-            if (tag, value) in self.keys:
-                self.errors.append(f"{where}: {tag} met {unique} '{value}' bestaat al")
+            scope_type, scope = self.keyed[tag], 0
+            if scope_type:
+                scope = self.owner(index)
+                while scope and self.types[scope] != scope_type:
+                    scope = self.owner(scope)
+            if (tag, scope, value) in self.keys:
+                within = f" binnen {scope_type}" if scope_type else ""
+                self.errors.append(f"{where}: {tag} met {unique} '{value}' bestaat al{within}")
             else:
-                self.keys[(tag, value)] = index
+                self.keys[(tag, scope, value)] = index
 
         for key, value in item.items():
             if key in children:
@@ -217,6 +265,7 @@ class YamlModel(Model):
             elif key in references:
                 pointer = self.add_node(index, key, "P", value)
                 self.pointers.append((pointer, references[key], f"{where}.{key}"))
+                self.refs.setdefault(index, {}).setdefault(references[key], pointer)
             else:
                 self.errors.append(f"{where}: onbekende property '{key}' bij {tag}")
 

@@ -125,6 +125,7 @@ CUBEMODEL:
 
             - Name: TYPE_SPECIALISATION_GROUP
               Key: Name
+              KeyScope: TYPE
 
               PROPERTY:
                 - Name: Name
@@ -135,6 +136,7 @@ CUBEMODEL:
 
                 - Name: TYPE_SPECIALISATION
                   Key: Name
+                  KeyScope: TYPE_SPECIALISATION_GROUP
 
                   PROPERTY:
                     - Name: Name

@@ -57,6 +57,7 @@ CUBEMODEL:
 | `META_TYPE` | A node type; nesting defines which child types are allowed |
 | `Recursive: true` | The type may contain itself |
 | `Key` | Property that identifies a node of this type: required, unique in the whole model and used by references |
+| `KeyScope` | Type within which the `Key` is unique, instead of the whole model. A reference is searched in the enclosing node of that type or, if there is none, in the node of that type referred to by an enclosing node |
 | `ExactlyOne` | List of properties of which exactly one must have a value |
 | `PROPERTY` | A property of the type |
 | `DataType` | `STRING` (default), `INTEGER`, `DECIMAL`, `DATE` (`YYYY-MM-DD`) or `REFERENCE` |
