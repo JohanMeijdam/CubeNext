@@ -99,11 +99,6 @@ CUBEMODEL:
                 - Name: RESTRICTION_TYPE_SPEC
 
                   PROPERTY:
-                    - Name: TypeSpecialisation
-                      DataType: REFERENCE
-                      Reference: TYPE_SPECIALISATION
-                      Required: true
-
                     - Name: Included
                       Required: true
 
@@ -112,6 +107,16 @@ CUBEMODEL:
                           Description: Wel onderdeel
                         - Code: N
                           Description: Geen onderdeel
+
+                  META_TYPE:
+
+                    - Name: TYPE_SPECIALISATION_REF
+
+                      PROPERTY:
+                        - Name: TypeSpecialisation
+                          DataType: REFERENCE
+                          Reference: TYPE_SPECIALISATION
+                          Required: true
 
             - Name: TYPE_SPECIALISATION_GROUP
 
