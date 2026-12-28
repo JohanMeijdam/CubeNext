@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CubeGen - eerste aanzet van de generator: commentaar, [[LOOP]] en <<TAG.Property>>."""
+"""CubeGen - eerste aanzet van de generator: commentaar, [[LOOP]], [[IF]] en <<TAG.Property>>."""
 import argparse
 import re
 import sys
@@ -9,6 +9,9 @@ import yaml
 from cubegen_yaml import ModelError, YamlModel
 
 TOKEN = re.compile(r"(\[\[.*?\]\]|<<[^<>\n]*>>)", re.DOTALL)
+# IF[,TAG]:[!]FIRST | [!]LAST | [!]COUNT([TYPE]) =|>|< getal
+CONDITION = re.compile(r"IF(?:,(?P<tag>\w+))?:\s*(?P<negate>!)?\s*(?:(?P<position>FIRST|LAST)|"
+                       r"COUNT\(\s*(?P<child>\w*)\s*\)\s*(?P<operator>[=<>])\s*(?P<number>\d+))\s*")
 
 
 class TemplateError(Exception):
@@ -41,10 +44,11 @@ def parse(text):
     # Commentaar verwijderen, met behoud van de regelnummers
     text = re.sub(r"\[\[\*.*?\*\]\]", lambda m: "\n" * m.group().count("\n"), text, flags=re.DOTALL)
     root = []
-    stack = [(None, 0, root)]      # open loops: (tag, regel, body)
+    stack = [(None, 0, root)]      # open blokken: (LOOP,tag of IF, regel, body)
     line = 1
     for position, part in enumerate(TOKEN.split(text)):
         body = stack[-1][2]
+        opened = stack[-1][0]
         if position % 2 == 0:
             if "[[" in part:
                 raise TemplateError(f"Regel {line}: '[[' zonder ']]'")
@@ -65,17 +69,30 @@ def parse(text):
                     raise TemplateError(f"Regel {line}: een LOOP-conditie wordt nog niet ondersteund")
                 inner = []
                 body.append(("loop", line, tag, inner))
-                stack.append((tag, line, inner))
+                stack.append(("LOOP," + tag, line, inner))
             elif command == "ENDLOOP":
-                if len(stack) == 1 or stack[-1][0] != tag:
+                if opened != "LOOP," + tag:
                     raise TemplateError(f"Regel {line}: {part} past niet bij een open LOOP")
                 stack.pop()
+            elif part[2:-2] == "ENDIF":
+                if opened != "IF":
+                    raise TemplateError(f"Regel {line}: {part} past niet bij een open IF")
+                stack.pop()
+            elif command.partition(":")[0] == "IF":
+                match = CONDITION.fullmatch(part[2:-2])
+                if not match:
+                    raise TemplateError(f"Regel {line}: {part}: ongeldige conditie (wel: FIRST, LAST, "
+                                        f"COUNT() of COUNT(TYPE) met =, > of <, eventueel met !)")
+                inner = []
+                body.append(("if", line, match.groupdict(), inner))
+                stack.append(("IF", line, inner))
             else:
                 raise TemplateError(f"Regel {line}: {part} wordt nog niet ondersteund")
         line += part.count("\n")
     if len(stack) > 1:
-        tag, start, _ = stack[-1]
-        raise TemplateError(f"Regel {start}: ENDLOOP,{tag} ontbreekt")
+        opened, start, _ = stack[-1]
+        missing = "ENDIF" if opened == "IF" else "END" + opened
+        raise TemplateError(f"Regel {start}: {missing} ontbreekt")
     return root
 
 
@@ -93,6 +110,19 @@ def check(tree, model, meta, active):
             known = active[tag].get("properties", {})
             if name not in known:
                 raise TemplateError(f"Regel {line}: onbekende property '{name}' bij {tag}")
+        elif kind == "if":
+            condition, inner = item[2], item[3]
+            tag, child = condition["tag"], condition["child"]
+            if tag and tag not in active:
+                raise TemplateError(f"Regel {line}: IF,{tag}: '{tag}' is hier niet actief")
+            if (condition["position"] or child == "") and not active:
+                raise TemplateError(f"Regel {line}: FIRST, LAST en COUNT() kunnen alleen binnen een LOOP")
+            if child:
+                definition = active.get(tag or "", {"children": model.meta})
+                if child not in definition.get("children", {}) and child not in definition.get("references", {}):
+                    raise TemplateError(f"Regel {line}: COUNT({child}): '{child}' komt hier niet voor "
+                                        f"in het metamodel")
+            check(inner, model, meta, active)
         elif kind == "loop":
             tag, inner = item[2], item[3]
             current = active.get("", {"children": model.meta})
@@ -131,8 +161,25 @@ def children(model, parent, tag):
         index = node.next
 
 
-def generate(tree, model, current=0, context=None):
-    context = context or {}
+def evaluate(condition, model, context, places):
+    """Bepaalt of een IF-conditie waar is; zonder TAG geldt de binnenste LOOP."""
+    tag = condition["tag"] or ""
+    if condition["position"]:
+        position, count = places[tag]
+        result = position == (1 if condition["position"] == "FIRST" else count)
+    else:
+        if condition["child"]:
+            count = len(list(children(model, context.get(tag, 0), condition["child"])))
+        else:
+            count = places[tag][1]
+        number = int(condition["number"])
+        result = {"=": count == number, ">": count > number, "<": count < number}[condition["operator"]]
+    return result != bool(condition["negate"])
+
+
+def generate(tree, model, current=0, context=None, places=None):
+    context = context or {}      # tag -> nodenummer, "" is de binnenste LOOP
+    places = places or {}        # tag -> (volgnummer, aantal)
     output = []
     for item in tree:
         if item[0] == "text":
@@ -140,10 +187,16 @@ def generate(tree, model, current=0, context=None):
         elif item[0] == "value":
             tag, name, form = item[2]
             output.append(FORMATS[form](model.nodes[context[tag]].values.get(name, "")))
+        elif item[0] == "if":
+            if evaluate(item[2], model, context, places):
+                output.append(generate(item[3], model, current, context, places))
         else:
             tag, inner = item[2], item[3]
-            for index in children(model, current, tag):
-                output.append(generate(inner, model, index, {**context, tag: index}))
+            indexes = list(children(model, current, tag))
+            for position, index in enumerate(indexes, 1):
+                place = (position, len(indexes))
+                output.append(generate(inner, model, index, {**context, tag: index, "": index},
+                                       {**places, tag: place, "": place}))
     return "".join(output)
 
 

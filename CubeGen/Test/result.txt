@@ -23,4 +23,9 @@ order_regel ORDER_REGEL order_regel OrderRegel ORDER_REGEL order_regel
 XMLBestand XMLBESTAND xmlbestand XMLBestand XML_BESTAND xml_bestand
 Restricties:
 Order.Klant: SPOED
+Condities:
+(
+  Postcode: PostcodeNummerDeel+ PostcodeLetterDeel+,
+  Status: Status (enkel) (<2)
+)
 Einde

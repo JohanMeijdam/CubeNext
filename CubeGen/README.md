@@ -87,6 +87,8 @@ A reference holds the `Key` value of the target node, for example `Domain: Postc
 | `<<TAG.Property>>` | Value of a property of the node in the enclosing loop over `TAG` |
 | `<<TAG.Property:F>>` | The same value, converted with format `F` |
 | `[[LOOP,TAG]]` ... `[[ENDLOOP,TAG]]` | Repeat for each direct child of type `TAG` |
+| `[[IF:condition]]` ... `[[ENDIF]]` | Include the text if the condition holds for the innermost loop |
+| `[[IF,TAG:condition]]` ... `[[ENDIF]]` | The same for the enclosing loop over `TAG` |
 
 Example:
 
@@ -120,6 +122,24 @@ A loop over a reference property enters the target node, including its child typ
 
 A reference cannot be used as a value: `<<ATTRIBUTE.Domain>>` is an error.
 
+## Conditions
+
+| Condition | True if |
+|---|---|
+| `FIRST` | the node is the first one of the loop |
+| `LAST` | the node is the last one of the loop |
+| `COUNT()>1` | the loop has more than one node |
+| `COUNT(TYPE)>1` | the node has more than one child of type `TYPE`; a reference property counts as 0 or 1 |
+
+`COUNT` compares with `=`, `>` or `<`. A `!` in front negates a condition, for example `!LAST`. `AND` and `OR` are not supported; nest `IF` blocks for `AND`.
+
+```
+[[LOOP,ATTRIBUTE]][[IF:FIRST]](
+[[ENDIF]]  <<ATTRIBUTE.Name>>[[IF:!LAST]],
+[[ENDIF]][[IF:LAST]]
+)[[ENDIF]][[ENDLOOP,ATTRIBUTE]]
+```
+
 ## Rules and errors
 
 - Type and property names are case-sensitive.
@@ -129,4 +149,4 @@ A reference cannot be used as a value: `<<ATTRIBUTE.Domain>>` is an error.
 
 ## Not yet supported
 
-Loop conditions and the other commands of the Perl version, such as `IF`, `VALUE`, `REPEAT`, `SEQUENCE`, `FOR`, `TEMPLATE`, `TEXT` and includes. Reverse references cannot be used in templates yet.
+Loop conditions and the other commands of the Perl version, such as `VALUE`, `REPEAT`, `SEQUENCE`, `FOR`, `TEMPLATE`, `TEXT` and includes. Reverse references cannot be used in templates yet.
