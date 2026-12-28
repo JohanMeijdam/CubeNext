@@ -28,4 +28,8 @@ Condities:
   Postcode: PostcodeNummerDeel+ PostcodeLetterDeel+,
   Status: Status (enkel) (<2)
 )
+Elementen:
+Klant.Status = Code
+Adres.PostcodeNummerDeel = NummerDeel
+Adres.PostcodeLetterDeel = LetterDeel
 Einde

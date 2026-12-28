@@ -30,7 +30,8 @@ This generates `test.txt` from `Templates/Test.cgt`.
 
 | File | Purpose |
 |---|---|
-| `cubegen.py` | Generator: parses, checks and executes templates |
+| `cubegen.py` | Generator: command line |
+| `cubegen_template.py` | Parses, checks and executes templates |
 | `cubegen_yaml.py` | Loads and validates the meta model and the YAML model |
 | `cubegen_model.py` | Node structure, and the reader for the old Cube model format |
 | `CubeMetaModel.yaml` | Meta model for Cube models |
@@ -58,12 +59,27 @@ CUBEMODEL:
 | `Recursive: true` | The type may contain itself |
 | `Key` | Property that identifies a node of this type: required, unique in the whole model and used by references |
 | `KeyScope` | Type within which the `Key` is unique, instead of the whole model. A reference is searched in the enclosing node of that type or, if there is none, in the node of that type referred to by an enclosing node |
+| `Derivation` | Template that creates the nodes of this type, see below |
 | `ExactlyOne` | List of properties of which exactly one must have a value |
 | `PROPERTY` | A property of the type |
 | `DataType` | `STRING` (default), `INTEGER`, `DECIMAL`, `DATE` (`YYYY-MM-DD`) or `REFERENCE` |
 | `Required: true` | The property must have a value |
 | `VALUE` | List of permitted values, each with a `Code` and optional `Description` |
 | `Reference` | Target type of a `REFERENCE` property |
+
+### Derivation
+
+A type with `Derivation` is not written in the model. CubeGen creates its nodes while loading: for every node of the parent type the template is executed, and its output is read as a YAML list of child nodes. The result is validated like any other input.
+
+```yaml
+- Name: ATTRIBUTE_ELEMENT
+  Derivation: |
+    [[LOOP,Domain]][[LOOP,INFORMATION_TYPE_ELEMENT]]
+    - Name: <<ATTRIBUTE.Name>>[[IF:COUNT()>1]]<<INFORMATION_TYPE_ELEMENT.Name>>[[ENDIF]]
+      Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]]
+```
+
+The parent node and the nodes enclosing it can be used as `TAG`. Derivations run in model order, so a derivation should not depend on other derived nodes. Values are inserted as they are; put quotes around a value that YAML could misread. A recursive type cannot be derived.
 
 ## Model
 

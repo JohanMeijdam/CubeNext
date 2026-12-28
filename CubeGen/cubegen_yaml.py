@@ -7,6 +7,7 @@ from datetime import date
 import yaml
 
 from cubegen_model import Model
+from cubegen_template import TemplateError, check, generate, parse
 
 
 class ModelError(Exception):
@@ -33,7 +34,7 @@ def load_meta(path):
     """Leest het metamodel (CUBEMODEL met geneste META_TYPEs)."""
     with open(path, encoding="utf-8") as handle:
         data = yaml.load(handle, Loader=yaml.BaseLoader)
-    names, references, keyed, scopes = set(), [], {}, []
+    names, references, keyed, scopes, derivations = set(), [], {}, [], []
 
     def allow(item, keys, where):
         if not isinstance(item, dict):
@@ -42,10 +43,10 @@ def load_meta(path):
             if key not in keys:
                 raise ModelError(f"Metamodel: onbekende sleutel '{key}' in {where}")
 
-    def convert(meta_types):
+    def convert(meta_types, chain):
         result = {}
         for meta_type in meta_types:
-            allow(meta_type, ["Name", "Recursive", "Key", "KeyScope", "ExactlyOne", "PROPERTY", "META_TYPE"], "META_TYPE")
+            allow(meta_type, ["Name", "Recursive", "Key", "KeyScope", "ExactlyOne", "PROPERTY", "META_TYPE", "Derivation"], "META_TYPE")
             name = meta_type.get("Name")
             if not name or name in result:
                 raise ModelError(f"Metamodel: META_TYPE zonder of met dubbele Name: {name}")
@@ -84,16 +85,20 @@ def load_meta(path):
             if not isinstance(group, list) or any(item not in definition.get("rules", {}) for item in group):
                 raise ModelError(f"Metamodel: ExactlyOne van {name} moet een lijst van eigen properties zijn")
             definition["exactly_one"] = group
-            definition["children"] = convert(meta_type.get("META_TYPE", []))
+            definition["children"] = convert(meta_type.get("META_TYPE", []), {**chain, name: definition, "": definition})
             if meta_type.get("Recursive") == "true":
                 definition["children"][name] = definition
+            if "Derivation" in meta_type:
+                if meta_type.get("Recursive") == "true":
+                    raise ModelError(f"Metamodel: Derivation kan niet bij het recursieve type {name}")
+                derivations.append((name, meta_type["Derivation"], chain, definition))
             result[name] = definition
         return result
 
     if not isinstance(data, dict) or "CUBEMODEL" not in data:
         raise ModelError("Metamodel: CUBEMODEL ontbreekt")
     allow(data["CUBEMODEL"], ["Name", "Version", "META_TYPE"], "CUBEMODEL")
-    meta = convert(data["CUBEMODEL"].get("META_TYPE", []))
+    meta = convert(data["CUBEMODEL"].get("META_TYPE", []), {})
     for target in references:
         if target not in names:
             raise ModelError(f"Metamodel: Reference naar onbekend type '{target}'")
@@ -102,6 +107,13 @@ def load_meta(path):
     for scope in scopes:
         if scope not in names:
             raise ModelError(f"Metamodel: KeyScope naar onbekend type '{scope}'")
+    # pas nu zijn alle types bekend en kunnen de templates worden gecontroleerd
+    for name, text, chain, definition in derivations:
+        try:
+            definition["derivation"] = parse(text)
+            check(definition["derivation"], meta, chain)
+        except TemplateError as exc:
+            raise ModelError(f"Metamodel: Derivation van {name}: {exc}")
     return meta, keyed
 
 
@@ -115,6 +127,8 @@ class YamlModel(Model):
         self.keys = {}       # (type, bereik, naam) -> nodenummer
         self.refs = {}       # nodenummer -> {doeltype: pointernode}
         self.pointers = []   # (pointernode, doeltype, pad)
+        self.definitions = {0: {"children": self.meta}}   # nodenummer -> typedefinitie
+        self.paths = {0: ""}                              # nodenummer -> pad
 
     def read(self, path):
         with open(path, encoding="utf-8") as handle:
@@ -123,13 +137,14 @@ class YamlModel(Model):
         if not isinstance(data, dict):
             raise ModelError("Het model moet beginnen met typenamen")
         for tag, items in data.items():
-            if tag in self.meta:
+            if "derivation" in self.meta.get(tag, {}):
+                self.errors.append(f"'{tag}' wordt afgeleid en mag niet in het model staan")
+            elif tag in self.meta:
                 self.add_list(0, tag, items, self.meta[tag], tag)
             else:
                 self.errors.append(f"Onbekend type '{tag}'")
 
-        info = {index: (target_type, where) for index, target_type, where in self.pointers}
-        targets = {}
+        info, targets = {}, {}
 
         def resolve(pointer):
             """Zoekt het doel van een verwijzing, binnen het bereik van het doeltype."""
@@ -160,8 +175,19 @@ class YamlModel(Model):
                     self.errors.append(f"{where}: verwijzing naar {target_type} '{value}' niet gevonden{within}")
             return targets[pointer]
 
-        for pointer in info:
-            resolve(pointer)
+        def resolve_new():
+            new = self.pointers[len(info):]
+            info.update({index: (target_type, where) for index, target_type, where in new})
+            for pointer, _, _ in new:
+                target = resolve(pointer)
+                if target is not None:
+                    self.nodes[pointer].ref = target   # nodig voor de templates
+
+        resolve_new()
+        if self.errors:
+            raise ModelError("\n".join(self.errors))
+        self.derive()
+        resolve_new()
         for pointer, target in targets.items():
             if target is not None:
                 # resolve_references zoekt op node.id
@@ -174,6 +200,31 @@ class YamlModel(Model):
             if not isinstance(node.values, dict):
                 node.values = {}
         return self
+
+    def derive(self):
+        """Voert de Derivation-templates uit en voegt het resultaat als kinderen toe."""
+        index = 0
+        while index < len(self.nodes):   # de lijst groeit tijdens het afleiden
+            if index in self.definitions:
+                for tag, definition in self.definitions[index]["children"].items():
+                    if "derivation" in definition:
+                        self.derive_children(index, tag, definition)
+            index += 1
+
+    def derive_children(self, parent, tag, definition):
+        context, node = {"": parent}, parent
+        while node:
+            context.setdefault(self.types[node], node)
+            node = self.owner(node)
+        where = f"{self.paths[parent]}.{tag}".lstrip(".")
+        text = generate(definition["derivation"], self, parent, context)
+        try:
+            items = yaml.load(text, Loader=yaml.BaseLoader)
+        except yaml.YAMLError as exc:
+            self.errors.append(f"{where}: afleiding levert ongeldige YAML op: {exc}")
+            return
+        if items is not None:
+            self.add_list(parent, tag, items, definition, where)
 
     def owner(self, index):
         """De node waar index onder hangt (0 is de root)."""
@@ -218,6 +269,8 @@ class YamlModel(Model):
             return
         index = self.add_node(parent, tag, "V", item.get("Name", ""))
         self.types[index] = tag
+        self.definitions[index] = meta
+        self.paths[index] = where
         node = self.nodes[index]
         properties = meta.get("properties", [])
         references = meta.get("references", {})
@@ -256,7 +309,9 @@ class YamlModel(Model):
                 self.keys[(tag, scope, value)] = index
 
         for key, value in item.items():
-            if key in children:
+            if "derivation" in children.get(key, {}):
+                self.errors.append(f"{where}: '{key}' wordt afgeleid en mag niet in het model staan")
+            elif key in children:
                 self.add_list(index, key, value, children[key], f"{where}.{key}")
             elif not isinstance(value, str):
                 self.errors.append(f"{where}: onbekend kindtype of geen tekstwaarde bij '{key}'")

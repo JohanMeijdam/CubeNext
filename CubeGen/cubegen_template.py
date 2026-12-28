@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""CubeGen - templates ontleden, controleren en uitvoeren."""
+import re
+
+TOKEN = re.compile(r"(\[\[.*?\]\]|<<[^<>\n]*>>)", re.DOTALL)
+# IF[,TAG]:[!]FIRST | [!]LAST | [!]COUNT([TYPE]) =|>|< getal
+CONDITION = re.compile(r"IF(?:,(?P<tag>\w+))?:\s*(?P<negate>!)?\s*(?:(?P<position>FIRST|LAST)|"
+                       r"COUNT\(\s*(?P<child>\w*)\s*\)\s*(?P<operator>[=<>])\s*(?P<number>\d+))\s*")
+
+
+class TemplateError(Exception):
+    pass
+
+
+def camel_case(value):
+    """order_regel, ORDER_REGEL en orderRegel worden OrderRegel."""
+    parts = [part.lower() if part.isupper() else part for part in value.split("_")]
+    return "".join(part[:1].upper() + part[1:] for part in parts)
+
+
+def snake_case(value):
+    """Omgekeerde van camel_case: NummerDeel wordt Nummer_Deel, XMLBestand wordt XML_Bestand."""
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", value)
+
+
+FORMATS = {
+    "": lambda value: value,
+    "U": str.upper,
+    "L": str.lower,
+    "C": camel_case,
+    "_U": lambda value: snake_case(value).upper(),
+    "_L": lambda value: snake_case(value).lower(),
+}
+
+
+def parse(text):
+    """Zet de template om in een boom van (soort, regelnummer, inhoud[, body])."""
+    # Commentaar verwijderen, met behoud van de regelnummers
+    text = re.sub(r"\[\[\*.*?\*\]\]", lambda m: "\n" * m.group().count("\n"), text, flags=re.DOTALL)
+    root = []
+    stack = [(None, 0, root)]      # open blokken: (LOOP,tag of IF, regel, body)
+    line = 1
+    for position, part in enumerate(TOKEN.split(text)):
+        body = stack[-1][2]
+        opened = stack[-1][0]
+        if position % 2 == 0:
+            if "[[" in part:
+                raise TemplateError(f"Regel {line}: '[[' zonder ']]'")
+            body.append(("text", line, part))
+        elif part.startswith("<<"):
+            reference, colon, form = part[2:-2].partition(":")
+            tag, dot, name = reference.partition(".")
+            if colon and (not form or form not in FORMATS):
+                raise TemplateError(f"Regel {line}: {part}: onbekende omzetting '{form}' "
+                                    f"(wel: U, L, C, _U, _L)")
+            if not dot:
+                raise TemplateError(f"Regel {line}: {part}: property ontbreekt (bedoel je <<{tag}.Name>>?)")
+            body.append(("value", line, (tag, name, form)))
+        else:
+            command, _, tag = part[2:-2].partition(",")
+            if command == "LOOP" and tag:
+                if ":" in tag:
+                    raise TemplateError(f"Regel {line}: een LOOP-conditie wordt nog niet ondersteund")
+                inner = []
+                body.append(("loop", line, tag, inner))
+                stack.append(("LOOP," + tag, line, inner))
+            elif command == "ENDLOOP":
+                if opened != "LOOP," + tag:
+                    raise TemplateError(f"Regel {line}: {part} past niet bij een open LOOP")
+                stack.pop()
+            elif part[2:-2] == "ENDIF":
+                if opened != "IF":
+                    raise TemplateError(f"Regel {line}: {part} past niet bij een open IF")
+                stack.pop()
+            elif command.partition(":")[0] == "IF":
+                match = CONDITION.fullmatch(part[2:-2])
+                if not match:
+                    raise TemplateError(f"Regel {line}: {part}: ongeldige conditie (wel: FIRST, LAST, "
+                                        f"COUNT() of COUNT(TYPE) met =, > of <, eventueel met !)")
+                inner = []
+                body.append(("if", line, match.groupdict(), inner))
+                stack.append(("IF", line, inner))
+            else:
+                raise TemplateError(f"Regel {line}: {part} wordt nog niet ondersteund")
+        line += part.count("\n")
+    if len(stack) > 1:
+        opened, start, _ = stack[-1]
+        missing = "ENDIF" if opened == "IF" else "END" + opened
+        raise TemplateError(f"Regel {start}: {missing} ontbreekt")
+    return root
+
+
+def check(tree, meta, active, loops=frozenset()):
+    """Controleert vooraf tags en properties tegen het metamodel, ook in lege loops."""
+    for item in tree:
+        kind, line = item[0], item[1]
+        if kind == "value":
+            tag, name = item[2][:2]
+            if tag not in active:
+                raise TemplateError(f"Regel {line}: '{tag}' is hier niet actief")
+            if name in active[tag].get("references", {}):
+                raise TemplateError(f"Regel {line}: <<{tag}.{name}>> is ongeldig: {name} is een "
+                                    f"verwijzing, gebruik [[LOOP,{name}]]")
+            known = active[tag].get("properties", {})
+            if name not in known:
+                raise TemplateError(f"Regel {line}: onbekende property '{name}' bij {tag}")
+        elif kind == "if":
+            condition, inner = item[2], item[3]
+            tag, child = condition["tag"], condition["child"]
+            if tag and tag not in active:
+                raise TemplateError(f"Regel {line}: IF,{tag}: '{tag}' is hier niet actief")
+            if (condition["position"] or child == "") and (tag or "") not in loops:
+                raise TemplateError(f"Regel {line}: FIRST, LAST en COUNT() kunnen alleen binnen een LOOP")
+            if child:
+                definition = active.get(tag or "", {"children": meta})
+                if child not in definition.get("children", {}) and child not in definition.get("references", {}):
+                    raise TemplateError(f"Regel {line}: COUNT({child}): '{child}' komt hier niet voor "
+                                        f"in het metamodel")
+            check(inner, meta, active, loops)
+        elif kind == "loop":
+            tag, inner = item[2], item[3]
+            current = active.get("", {"children": meta})
+            if tag in current.get("children", {}):
+                child = current["children"][tag]
+            elif tag in current.get("references", {}):
+                child = find_type(meta, current["references"][tag])
+            else:
+                raise TemplateError(f"Regel {line}: LOOP,{tag}: '{tag}' komt hier niet voor in het metamodel")
+            check(inner, meta, {**active, tag: child, "": child}, loops | {tag, ""})
+
+
+def find_type(types, name, seen=None):
+    """Zoekt de definitie van een type op elk niveau van het metamodel."""
+    seen = set() if seen is None else seen
+    for tag, definition in types.items():
+        if tag == name:
+            return definition
+        if id(definition) not in seen:
+            seen.add(id(definition))
+            found = find_type(definition.get("children", {}), name, seen)
+            if found is not None:
+                return found
+    return None
+
+
+def children(model, parent, tag):
+    nodes = model.nodes
+    tag_index = nodes[parent].first
+    while tag_index > -1 and nodes[tag_index].string != tag:
+        tag_index = nodes[tag_index].next
+    index = nodes[tag_index].first if tag_index > -1 else -1
+    while index > -1:
+        node = nodes[index]
+        yield node.ref if node.type == "P" else index
+        index = node.next
+
+
+def evaluate(condition, model, context, places):
+    """Bepaalt of een IF-conditie waar is; zonder TAG geldt de binnenste LOOP."""
+    tag = condition["tag"] or ""
+    if condition["position"]:
+        position, count = places[tag]
+        result = position == (1 if condition["position"] == "FIRST" else count)
+    else:
+        if condition["child"]:
+            count = len(list(children(model, context.get(tag, 0), condition["child"])))
+        else:
+            count = places[tag][1]
+        number = int(condition["number"])
+        result = {"=": count == number, ">": count > number, "<": count < number}[condition["operator"]]
+    return result != bool(condition["negate"])
+
+
+def generate(tree, model, current=0, context=None, places=None):
+    context = context or {}      # tag -> nodenummer, "" is de binnenste LOOP
+    places = places or {}        # tag -> (volgnummer, aantal)
+    output = []
+    for item in tree:
+        if item[0] == "text":
+            output.append(item[2])
+        elif item[0] == "value":
+            tag, name, form = item[2]
+            output.append(FORMATS[form](model.nodes[context[tag]].values.get(name, "")))
+        elif item[0] == "if":
+            if evaluate(item[2], model, context, places):
+                output.append(generate(item[3], model, current, context, places))
+        else:
+            tag, inner = item[2], item[3]
+            indexes = list(children(model, current, tag))
+            for position, index in enumerate(indexes, 1):
+                place = (position, len(indexes))
+                output.append(generate(inner, model, index, {**context, tag: index, "": index},
+                                       {**places, tag: place, "": place}))
+    return "".join(output)

@@ -45,6 +45,12 @@ INFORMATION_TYPE:
           - Code: N
             Description: "No"
 
+  - Name: TEMPLATE
+    Description: Template
+    INFORMATION_TYPE_ELEMENT:
+      - Name: TEMPLATE
+        DataType: STRING
+
 BUSINESS_OBJECT_TYPE:
 
   - Name: INFORMATION_TYPE
@@ -110,6 +116,8 @@ BUSINESS_OBJECT_TYPE:
                 Domain: CARDINALITY
               - Name: KeyScope
                 ReferenceType: TYPE
+              - Name: Derivation
+                Domain: TEMPLATE
             TYPE:
               - Name: ATTRIBUTE
                 Code: ATB
@@ -134,6 +142,17 @@ BUSINESS_OBJECT_TYPE:
                         ATTRIBUTE:
                           - Name: Name
                             ReferenceType: TYPE_SPECIALISATION
+                  - Name: ATTRIBUTE_ELEMENT
+                    Code: ATE
+                    Derivation: |
+                      [[LOOP,Domain]][[LOOP,INFORMATION_TYPE_ELEMENT]]
+                      - Name: <<ATTRIBUTE.Name>>[[IF:COUNT()>1]]<<INFORMATION_TYPE_ELEMENT.Name>>[[ENDIF]]
+                        Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]]
+                    ATTRIBUTE:
+                      - Name: Name
+                        Domain: NAME
+                      - Name: Element
+                        ReferenceType: INFORMATION_TYPE_ELEMENT
               - Name: TYPE_SPECIALISATION_GROUP
                 Code: TSG
                 KeyScope: TYPE

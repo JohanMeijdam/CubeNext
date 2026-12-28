@@ -84,6 +84,9 @@ CUBEMODEL:
               DataType: REFERENCE
               Reference: TYPE
 
+            - Name: Derivation
+              DataType: STRING
+
           META_TYPE:
 
             - Name: ATTRIBUTE
@@ -130,6 +133,23 @@ CUBEMODEL:
                           DataType: REFERENCE
                           Reference: TYPE_SPECIALISATION
                           Required: true
+
+                - Name: ATTRIBUTE_ELEMENT
+
+                  PROPERTY:
+                    - Name: Name
+                      DataType: STRING
+                      Required: true
+
+                    - Name: Element
+                      DataType: REFERENCE
+                      Reference: INFORMATION_TYPE_ELEMENT
+                      Required: true
+
+                  Derivation: |
+                    [[LOOP,Domain]][[LOOP,INFORMATION_TYPE_ELEMENT]]
+                    - Name: <<ATTRIBUTE.Name>>[[IF:COUNT()>1]]<<INFORMATION_TYPE_ELEMENT.Name>>[[ENDIF]]
+                      Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]]
 
             - Name: TYPE_SPECIALISATION_GROUP
               Key: Name
