@@ -90,6 +90,8 @@ CUBEMODEL:
           META_TYPE:
 
             - Name: ATTRIBUTE
+              Key: Name
+              KeyScope: TYPE
               ExactlyOne: [Domain, ReferenceType]
 
               PROPERTY:
@@ -104,6 +106,13 @@ CUBEMODEL:
                 - Name: ReferenceType
                   DataType: REFERENCE
                   Reference: TYPE
+
+                - Name: PrimaryKey
+                  VALUE:
+                    - Code: Y
+                      Description: Part of the primary key
+                    - Code: N
+                      Description: Not part of the primary key
 
               META_TYPE:
 
@@ -135,6 +144,8 @@ CUBEMODEL:
                           Required: true
 
                 - Name: ATTRIBUTE_ELEMENT
+                  Key: Name
+                  KeyScope: TYPE
 
                   PROPERTY:
                     - Name: Name

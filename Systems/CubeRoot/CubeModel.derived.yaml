@@ -50,6 +50,7 @@ BUSINESS_OBJECT_TYPE:
         Code: ITP
         ATTRIBUTE:
           - Name: Name
+            PrimaryKey: Y
             Domain: NAME
             ATTRIBUTE_ELEMENT:
               - Name: Name
@@ -65,6 +66,7 @@ BUSINESS_OBJECT_TYPE:
             KeyScope: INFORMATION_TYPE
             ATTRIBUTE:
               - Name: Name
+                PrimaryKey: Y
                 Domain: NAME
                 ATTRIBUTE_ELEMENT:
                   - Name: Name
@@ -96,6 +98,7 @@ BUSINESS_OBJECT_TYPE:
                 KeyScope: INFORMATION_TYPE_ELEMENT
                 ATTRIBUTE:
                   - Name: Code
+                    PrimaryKey: Y
                     Domain: CODE
                     ATTRIBUTE_ELEMENT:
                       - Name: Code
@@ -111,6 +114,7 @@ BUSINESS_OBJECT_TYPE:
         Code: BOT
         ATTRIBUTE:
           - Name: Name
+            PrimaryKey: Y
             Domain: NAME
             ATTRIBUTE_ELEMENT:
               - Name: Name
@@ -120,6 +124,7 @@ BUSINESS_OBJECT_TYPE:
             Code: TYP
             ATTRIBUTE:
               - Name: Name
+                PrimaryKey: Y
                 Domain: NAME
                 ATTRIBUTE_ELEMENT:
                   - Name: Name
@@ -144,8 +149,10 @@ BUSINESS_OBJECT_TYPE:
             TYPE:
               - Name: ATTRIBUTE
                 Code: ATB
+                KeyScope: TYPE
                 ATTRIBUTE:
                   - Name: Name
+                    PrimaryKey: Y
                     Domain: NAME
                     ATTRIBUTE_ELEMENT:
                       - Name: Name
@@ -154,11 +161,18 @@ BUSINESS_OBJECT_TYPE:
                     ReferenceType: INFORMATION_TYPE
                   - Name: Reference
                     ReferenceType: TYPE
+                  - Name: PrimaryKey
+                    Domain: YES_NO
+                    ATTRIBUTE_ELEMENT:
+                      - Name: PrimaryKey
+                        Element: YES_NO
                 TYPE:
                   - Name: RESTRICTION_TYPE_SPECIFICATION
                     Code: RTS
+                    KeyScope: ATTRIBUTE
                     ATTRIBUTE:
                       - Name: Name
+                        PrimaryKey: Y
                         ReferenceType: TYPE_SPECIALISATION_GROUP
                       - Name: Included
                         Domain: YES_NO
@@ -168,17 +182,21 @@ BUSINESS_OBJECT_TYPE:
                     TYPE:
                       - Name: TYPE_SPECIALISATION_REFERENCE
                         Code: TSR
+                        KeyScope: RESTRICTION_TYPE_SPECIFICATION
                         ATTRIBUTE:
                           - Name: Name
+                            PrimaryKey: Y
                             ReferenceType: TYPE_SPECIALISATION
                   - Name: ATTRIBUTE_ELEMENT
                     Code: ATE
+                    KeyScope: TYPE
                     Derivation: |
                       [[LOOP,Domain]][[LOOP,INFORMATION_TYPE_ELEMENT]]
                       - Name: <<ATTRIBUTE.Name>>[[IF:COUNT()>1]]<<INFORMATION_TYPE_ELEMENT.Name>>[[ENDIF]]
                         Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]]
                     ATTRIBUTE:
                       - Name: Name
+                        PrimaryKey: Y
                         Domain: NAME
                         ATTRIBUTE_ELEMENT:
                           - Name: Name
@@ -190,6 +208,7 @@ BUSINESS_OBJECT_TYPE:
                 KeyScope: TYPE
                 ATTRIBUTE:
                   - Name: Name
+                    PrimaryKey: Y
                     Domain: NAME
                     ATTRIBUTE_ELEMENT:
                       - Name: Name
@@ -200,6 +219,7 @@ BUSINESS_OBJECT_TYPE:
                     KeyScope: TYPE_SPECIALISATION_GROUP
                     ATTRIBUTE:
                       - Name: Name
+                        PrimaryKey: Y
                         Domain: NAME
                         ATTRIBUTE_ELEMENT:
                           - Name: Name
@@ -215,6 +235,7 @@ BUSINESS_OBJECT_TYPE:
         Code: SYS
         ATTRIBUTE:
           - Name: Name
+            PrimaryKey: Y
             Domain: NAME
             ATTRIBUTE_ELEMENT:
               - Name: Name
