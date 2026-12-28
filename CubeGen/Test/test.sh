@@ -4,9 +4,12 @@ set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
-rm -f test.txt
+rm -f test.txt model.derived.yaml
 
-python3 ../cubegen.py ../CubeMetaModel.yaml model.yaml test.cgt test.txt
+# via het afgeleide model, en controleren dat rechtstreeks genereren hetzelfde geeft
+python3 ../cubegen_derive.py ../CubeMetaModel.yaml model.yaml
+python3 ../cubegen.py ../CubeMetaModel.yaml model.derived.yaml test.cgt test.txt
+python3 ../cubegen.py ../CubeMetaModel.yaml model.yaml test.cgt | diff --strip-trailing-cr - test.txt
 
 if diff -u --strip-trailing-cr result.txt test.txt; then
     echo "Test geslaagd"

@@ -31,6 +31,7 @@ This generates `test.txt` from `Templates/Test.cgt`.
 | File | Purpose |
 |---|---|
 | `cubegen.py` | Generator: command line |
+| `cubegen_derive.py` | Writes a model with its derived nodes |
 | `cubegen_template.py` | Parses, checks and executes templates |
 | `cubegen_yaml.py` | Loads and validates the meta model and the YAML model |
 | `cubegen_model.py` | Node structure, and the reader for the old Cube model format |
@@ -80,6 +81,14 @@ A type with `Derivation` is not written in the model. CubeGen creates its nodes 
 ```
 
 The parent node and the nodes enclosing it can be used as `TAG`. Derivations run in model order, so a derivation should not depend on other derived nodes. Values are inserted as they are; put quotes around a value that YAML could misread. A recursive type cannot be derived.
+
+To write the model including the derived nodes, run:
+
+```bash
+python3 cubegen_derive.py CubeMetaModel.yaml CubeModel.yaml
+```
+
+This creates `CubeModel.derived.yaml` next to the model. A file ending in `.derived.yaml` may contain derived nodes and is not derived again. Do not edit it: change the model and write it again. Comments of the model are not copied.
 
 ## Model
 
