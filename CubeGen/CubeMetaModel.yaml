@@ -44,6 +44,8 @@ CUBEMODEL:
           META_TYPE:
 
             - Name: PERMITTED_VALUE
+              Key: Code
+              KeyScope: INFORMATION_TYPE_ELEMENT
 
               PROPERTY:
                 - Name: Code

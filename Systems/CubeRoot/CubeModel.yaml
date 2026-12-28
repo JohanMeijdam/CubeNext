@@ -84,6 +84,7 @@ BUSINESS_OBJECT_TYPE:
             TYPE:
               - Name: PERMITTED_VALUE
                 Code: VAL
+                KeyScope: INFORMATION_TYPE_ELEMENT
                 ATTRIBUTE:
                   - Name: Code
                     Domain: CODE
