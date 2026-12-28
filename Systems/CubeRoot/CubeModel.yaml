@@ -106,6 +106,8 @@ BUSINESS_OBJECT_TYPE:
                 Domain: CODE
               - Name: Cardinality
                 Domain: CARDINALITY
+              - Name: KeyScope
+                ReferenceType: TYPE
             TYPE:
               - Name: ATTRIBUTE
                 Code: ATB
@@ -132,12 +134,14 @@ BUSINESS_OBJECT_TYPE:
                             ReferenceType: TYPE_SPECIALISATION
               - Name: TYPE_SPECIALISATION_GROUP
                 Code: TSG
+                KeyScope: TYPE
                 ATTRIBUTE:
                   - Name: Name
                     Domain: NAME
                 TYPE:
                   - Name: TYPE_SPECIALISATION
                     Code: TSP
+                    KeyScope: TYPE_SPECIALISATION_GROUP
                     ATTRIBUTE:
                       - Name: Name
                         Domain: NAME

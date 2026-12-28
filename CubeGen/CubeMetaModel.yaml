@@ -76,6 +76,10 @@ CUBEMODEL:
             - Name: Cardinality
               DataType: STRING
 
+            - Name: KeyScope
+              DataType: REFERENCE
+              Reference: TYPE
+
           META_TYPE:
 
             - Name: ATTRIBUTE
