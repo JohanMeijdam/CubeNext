@@ -72,7 +72,7 @@ BUSINESS_OBJECT_TYPE:
           - Name: Klant
             ReferenceType: Klant
             RESTRICTION_TYPE_SPECIFICATION:
-              - TypeSpecialisationGroup: SOORT
+              - Name: SOORT
                 Included: Y
                 TYPE_SPECIALISATION_REFERENCE:
-                  - TypeSpecialisation: SPOED
+                  - Name: SPOED

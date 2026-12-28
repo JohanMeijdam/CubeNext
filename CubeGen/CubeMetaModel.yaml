@@ -99,7 +99,7 @@ CUBEMODEL:
                 - Name: RESTRICTION_TYPE_SPECIFICATION
 
                   PROPERTY:
-                    - Name: TypeSpecialisationGroup
+                    - Name: Name
                       DataType: REFERENCE
                       Reference: TYPE_SPECIALISATION_GROUP
                       Required: true
@@ -118,7 +118,7 @@ CUBEMODEL:
                     - Name: TYPE_SPECIALISATION_REFERENCE
 
                       PROPERTY:
-                        - Name: TypeSpecialisation
+                        - Name: Name
                           DataType: REFERENCE
                           Reference: TYPE_SPECIALISATION
                           Required: true

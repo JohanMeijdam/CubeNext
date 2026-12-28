@@ -65,10 +65,10 @@ BUSINESS_OBJECT_TYPE:
               - Name: Length
                 Domain: LENGTH
                 RESTRICTION_TYPE_SPECIFICATION:
-                  - TypeSpecialisationGroup: DATA_TYPE
+                  - Name: DATA_TYPE
                     Included: N
                     TYPE_SPECIALISATION_REFERENCE:
-                      - TypeSpecialisation: DATE
+                      - Name: STRING
             TYPE_SPECIALISATION_GROUP:
               - Name: DATA_TYPE
                 TYPE_SPECIALISATION:
@@ -120,7 +120,7 @@ BUSINESS_OBJECT_TYPE:
                   - Name: RESTRICTION_TYPE_SPECIFICATION
                     Code: RTS
                     ATTRIBUTE:
-                      - Name: TypeSpecialisationGroup
+                      - Name: Name
                         ReferenceType: TYPE_SPECIALISATION_GROUP
                       - Name: Included
                         Domain: YES_NO
@@ -128,7 +128,7 @@ BUSINESS_OBJECT_TYPE:
                       - Name: TYPE_SPECIALISATION_REFERENCE
                         Code: TSR
                         ATTRIBUTE:
-                          - Name: TypeSpecialisation
+                          - Name: Name
                             ReferenceType: TYPE_SPECIALISATION
               - Name: TYPE_SPECIALISATION_GROUP
                 Code: TSG
