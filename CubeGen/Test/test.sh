@@ -6,7 +6,7 @@ export PYTHONDONTWRITEBYTECODE=1
 cd "$(dirname "${BASH_SOURCE[0]}")"
 rm -f test.txt
 
-python3 ../cubegen.py ../CubeBoMetaModel.yaml model.yaml test.cgt test.txt
+python3 ../cubegen.py ../CubeMetaModel.yaml model.yaml test.cgt test.txt
 
 if diff -u --strip-trailing-cr result.txt test.txt; then
     echo "Test geslaagd"

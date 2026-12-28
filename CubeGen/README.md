@@ -33,7 +33,7 @@ This generates `test.txt` from `Templates/Test.cgt`.
 | `cubegen.py` | Generator: parses, checks and executes templates |
 | `cubegen_yaml.py` | Loads and validates the meta model and the YAML model |
 | `cubegen_model.py` | Node structure, and the reader for the old Cube model format |
-| `CubeBoMetaModel.yaml` | Meta model for business object models |
+| `CubeMetaModel.yaml` | Meta model for Cube models |
 
 ## Meta model
 

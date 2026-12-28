@@ -6,8 +6,8 @@ export PYTHONDONTWRITEBYTECODE=1
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 python3 ../../CubeGen/cubegen.py \
-    ../../CubeGen/CubeBoMetaModel.yaml \
-    CubeBoModel.yaml \
+    ../../CubeGen/CubeMetaModel.yaml \
+    CubeModel.yaml \
     ../../Templates/Test.cgt \
     test.txt
 
