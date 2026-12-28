@@ -18,6 +18,8 @@ CUBEMODEL:
       META_TYPE:
 
         - Name: INFORMATION_TYPE_ELEMENT
+          Key: Name
+          KeyScope: INFORMATION_TYPE
 
           PROPERTY:
             - Name: Name
