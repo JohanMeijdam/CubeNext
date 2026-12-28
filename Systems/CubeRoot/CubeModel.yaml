@@ -68,7 +68,7 @@ BUSINESS_OBJECT_TYPE:
                   - Name: DATA_TYPE
                     Included: N
                     TYPE_SPECIALISATION_REFERENCE:
-                      - Name: STRING
+                      - Name: DATE
             TYPE_SPECIALISATION_GROUP:
               - Name: DATA_TYPE
                 TYPE_SPECIALISATION:
