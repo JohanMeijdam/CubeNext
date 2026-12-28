@@ -21,21 +21,6 @@ INFORMATION_TYPE:
       - Name: DESCRIPTION
         DataType: STRING
 
-  - Name: DATA_TYPE
-    Description: Data type
-    INFORMATION_TYPE_ELEMENT:
-      - Name: DATA_TYPE
-        DataType: STRING
-        PERMITTED_VALUE:
-          - Code: STRING
-            Description: Text
-          - Code: INTEGER
-            Description: Whole number
-          - Code: DECIMAL
-            Description: Decimal number
-          - Code: DATE
-            Description: Date
-
   - Name: LENGTH
     Description: Length
     INFORMATION_TYPE_ELEMENT:
@@ -47,6 +32,18 @@ INFORMATION_TYPE:
     INFORMATION_TYPE_ELEMENT:
       - Name: CARDINALITY
         DataType: STRING
+
+  - Name: YES_NO
+    Description: Yes or no
+    INFORMATION_TYPE_ELEMENT:
+      - Name: YES_NO
+        DataType: STRING
+        Length: 1
+        PERMITTED_VALUE:
+          - Code: Y
+            Description: "Yes"
+          - Code: N
+            Description: "No"
 
 BUSINESS_OBJECT_TYPE:
 
@@ -65,10 +62,22 @@ BUSINESS_OBJECT_TYPE:
             ATTRIBUTE:
               - Name: Name
                 Domain: NAME
-              - Name: DataType
-                Domain: DATA_TYPE
               - Name: Length
                 Domain: LENGTH
+                RESTRICTION_TYPE_SPEC:
+                  - TypeSpecialisation: DATE
+                    Included: N
+            TYPE_SPECIALISATION_GROUP:
+              - Name: DATA_TYPE
+                TYPE_SPECIALISATION:
+                  - Name: STRING
+                    Description: Text
+                  - Name: INTEGER
+                    Description: Whole number
+                  - Name: DECIMAL
+                    Description: Decimal number
+                  - Name: DATE
+                    Description: Date
             TYPE:
               - Name: PERMITTED_VALUE
                 Code: VAL
@@ -105,6 +114,27 @@ BUSINESS_OBJECT_TYPE:
                     ReferenceType: INFORMATION_TYPE
                   - Name: Reference
                     ReferenceType: TYPE
+                TYPE:
+                  - Name: RESTRICTION_TYPE_SPEC
+                    Code: RTS
+                    ATTRIBUTE:
+                      - Name: TypeSpecialisation
+                        ReferenceType: TYPE_SPECIALISATION
+                      - Name: Included
+                        Domain: YES_NO
+              - Name: TYPE_SPECIALISATION_GROUP
+                Code: TSG
+                ATTRIBUTE:
+                  - Name: Name
+                    Domain: NAME
+                TYPE:
+                  - Name: TYPE_SPECIALISATION
+                    Code: TSP
+                    ATTRIBUTE:
+                      - Name: Name
+                        Domain: NAME
+                      - Name: Description
+                        Domain: DESCRIPTION
 
   - Name: SYSTEM
     TYPE:

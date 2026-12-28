@@ -94,6 +94,45 @@ CUBEMODEL:
                   DataType: REFERENCE
                   Reference: TYPE
 
+              META_TYPE:
+
+                - Name: RESTRICTION_TYPE_SPEC
+
+                  PROPERTY:
+                    - Name: TypeSpecialisation
+                      DataType: REFERENCE
+                      Reference: TYPE_SPECIALISATION
+                      Required: true
+
+                    - Name: Included
+                      Required: true
+
+                      VALUE:
+                        - Code: Y
+                          Description: Wel onderdeel
+                        - Code: N
+                          Description: Geen onderdeel
+
+            - Name: TYPE_SPECIALISATION_GROUP
+
+              PROPERTY:
+                - Name: Name
+                  DataType: STRING
+                  Required: true
+
+              META_TYPE:
+
+                - Name: TYPE_SPECIALISATION
+                  Key: Name
+
+                  PROPERTY:
+                    - Name: Name
+                      DataType: STRING
+                      Required: true
+
+                    - Name: Description
+                      DataType: STRING
+
     - Name: SYSTEM
 
       PROPERTY:
