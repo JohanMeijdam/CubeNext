@@ -36,4 +36,12 @@ Sleutels:
 Postcode a b c
 Status geen
 Klant geen
+Boom:
+- Klant (laatste):
+  - Adres (laatste)
+- Order (laatste)
+Vanuit binnenlus:
+Klant .Status
+	Adres .Postcode
+Order .Klant
 Einde

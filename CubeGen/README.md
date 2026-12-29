@@ -117,6 +117,8 @@ A reference holds the `Key` value of the target node, for example `Domain: Postc
 | `[[LOOP,TAG]]` ... `[[ENDLOOP,TAG]]` | Repeat for each direct child of type `TAG` |
 | `[[IF:condition]]` ... `[[ENDIF]]` | Include the text if the condition holds for the innermost loop |
 | `[[IF,TAG:condition]]` ... `[[ENDIF]]` | The same for the enclosing loop over `TAG` |
+| `[[REPEAT]]` | Execute the innermost loop again for the children of the current node |
+| `[[REPEAT,TAG]]` | The same for the enclosing loop over `TAG` |
 
 Example:
 
@@ -150,6 +152,18 @@ A loop over a reference property enters the target node, including its child typ
 
 A reference cannot be used as a value: `<<ATTRIBUTE.Domain>>` is an error.
 
+## Repeat
+
+`REPEAT` handles types that contain themselves, to any depth. It inserts the body of the loop for the children of the same type. With `:nSP` or `:nTAB` every inserted line gets `n` spaces or tabs more for each level. YAML does not allow tabs for indentation, so use `SP` there.
+
+```
+[[LOOP,TYPE]]
+- Name: <<TYPE.Name>>[[IF:COUNT(TYPE)>0]]
+  META_TYPE:[[REPEAT:4SP]][[ENDIF]][[ENDLOOP,TYPE]]
+```
+
+`FIRST`, `LAST` and `COUNT()` apply to each level separately.
+
 ## Conditions
 
 | Condition | True if |
@@ -181,4 +195,4 @@ A reference cannot be used as a value: `<<ATTRIBUTE.Domain>>` is an error.
 
 ## Not yet supported
 
-Loop conditions and the other commands of the Perl version, such as `VALUE`, `REPEAT`, `SEQUENCE`, `FOR`, `TEMPLATE`, `TEXT` and includes. Reverse references cannot be used in templates yet.
+Loop conditions and the other commands of the Perl version, such as `VALUE`, `SEQUENCE`, `FOR`, `TEMPLATE`, `TEXT` and includes. Reverse references cannot be used in templates yet.

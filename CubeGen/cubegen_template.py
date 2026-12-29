@@ -7,6 +7,9 @@ TOKEN = re.compile(r"(\[\[.*?\]\]|<<[^<>\n]*>>)", re.DOTALL)
 CONDITION = re.compile(r"IF(?:,(?P<tag>\w+))?:\s*(?P<negate>!)?\s*(?:(?P<position>FIRST|LAST)|"
                        r"COUNT\(\s*(?P<child>\w*)\s*\)\s*(?P<operator>[=<>])\s*(?P<number>\d+)|"
                        r"(?P<owner>\w*)\.(?P<property>\w+)\s*=\s*(?P<value>.*?))\s*")
+# REPEAT[,TAG][:nTAB|nSP]
+REPEAT = re.compile(r"REPEAT(?:,(?P<tag>\w+))?(?::(?P<size>\d+)(?P<unit>TAB|SP))?")
+INDENTS = {"TAB": "\t", "SP": " "}
 
 
 class TemplateError(Exception):
@@ -41,6 +44,7 @@ def parse(text):
     root = []
     stack = [(None, 0, root)]      # open blokken: (LOOP,tag of IF, regel, body)
     line = 1
+    at_start = True              # staat de volgende uitvoer aan het begin van een regel?
     for position, part in enumerate(TOKEN.split(text)):
         body = stack[-1][2]
         opened = stack[-1][0]
@@ -48,6 +52,8 @@ def parse(text):
             if "[[" in part:
                 raise TemplateError(f"Regel {line}: '[[' zonder ']]'")
             body.append(("text", line, part))
+            if part:
+                at_start = part.endswith("\n")
         elif part.startswith("<<"):
             reference, colon, form = part[2:-2].partition(":")
             tag, dot, name = reference.partition(".")
@@ -57,6 +63,7 @@ def parse(text):
             if not dot:
                 raise TemplateError(f"Regel {line}: {part}: property ontbreekt (bedoel je <<{tag}.Name>>?)")
             body.append(("value", line, (tag, name, form)))
+            at_start = False
         else:
             command, _, tag = part[2:-2].partition(",")
             if command == "LOOP" and tag:
@@ -81,6 +88,13 @@ def parse(text):
                 inner = []
                 body.append(("if", line, match.groupdict(), inner))
                 stack.append(("IF", line, inner))
+            elif part[2:-2].startswith("REPEAT"):
+                match = REPEAT.fullmatch(part[2:-2])
+                if not match:
+                    raise TemplateError(f"Regel {line}: {part}: ongeldige REPEAT (wel: REPEAT, REPEAT,TAG, "
+                                        f"eventueel met :nTAB of :nSP)")
+                indent = INDENTS.get(match["unit"], "") * int(match["size"] or 0)
+                body.append(("repeat", line, match["tag"], indent, at_start))
             else:
                 raise TemplateError(f"Regel {line}: {part} wordt nog niet ondersteund")
         line += part.count("\n")
@@ -91,7 +105,7 @@ def parse(text):
     return root
 
 
-def check(tree, meta, active, loops=frozenset()):
+def check(tree, meta, active, loops=frozenset(), innermost=None):
     """Controleert vooraf tags en properties tegen het metamodel, ook in lege loops."""
     for item in tree:
         kind, line = item[0], item[1]
@@ -110,7 +124,7 @@ def check(tree, meta, active, loops=frozenset()):
             tag, child = condition["tag"], condition["child"]
             if condition["property"]:
                 check_property(condition, meta, active, line)
-                check(inner, meta, active, loops)
+                check(inner, meta, active, loops, innermost)
                 continue
             if tag and tag not in active:
                 raise TemplateError(f"Regel {line}: IF,{tag}: '{tag}' is hier niet actief")
@@ -121,7 +135,14 @@ def check(tree, meta, active, loops=frozenset()):
                 if child not in definition.get("children", {}) and child not in definition.get("references", {}):
                     raise TemplateError(f"Regel {line}: COUNT({child}): '{child}' komt hier niet voor "
                                         f"in het metamodel")
-            check(inner, meta, active, loops)
+            check(inner, meta, active, loops, innermost)
+        elif kind == "repeat":
+            tag = item[2] or innermost
+            if not tag or tag not in loops:
+                raise TemplateError(f"Regel {line}: REPEAT kan alleen binnen een LOOP over het type")
+            if tag not in active[tag].get("children", {}):
+                raise TemplateError(f"Regel {line}: REPEAT,{tag}: {tag} kan volgens het metamodel "
+                                    f"zichzelf niet bevatten")
         elif kind == "loop":
             tag, inner = item[2], item[3]
             current = active.get("", {"children": meta})
@@ -131,7 +152,7 @@ def check(tree, meta, active, loops=frozenset()):
                 child = find_type(meta, current["references"][tag])
             else:
                 raise TemplateError(f"Regel {line}: LOOP,{tag}: '{tag}' komt hier niet voor in het metamodel")
-            check(inner, meta, {**active, tag: child, "": child}, loops | {tag, ""})
+            check(inner, meta, {**active, tag: child, "": child}, loops | {tag, ""}, tag)
 
 
 def check_property(condition, meta, active, line):
@@ -195,9 +216,22 @@ def evaluate(condition, model, context, places):
     return result != bool(condition["negate"])
 
 
-def generate(tree, model, current=0, context=None, places=None):
+def run_loop(tag, body, model, current, context, places, bodies):
+    """Voert de body uit voor ieder kind van type tag onder current."""
+    indexes = list(children(model, current, tag))
+    bodies = {**bodies, tag: body, "": tag}
+    output = []
+    for position, index in enumerate(indexes, 1):
+        place = (position, len(indexes))
+        output.append(generate(body, model, index, {**context, tag: index, "": index},
+                               {**places, tag: place, "": place}, bodies))
+    return "".join(output)
+
+
+def generate(tree, model, current=0, context=None, places=None, bodies=None):
     context = context or {}      # tag -> nodenummer, "" is de binnenste LOOP
     places = places or {}        # tag -> (volgnummer, aantal)
+    bodies = bodies or {}        # tag -> body van de LOOP, "" is de binnenste tag
     output = []
     for item in tree:
         if item[0] == "text":
@@ -207,12 +241,16 @@ def generate(tree, model, current=0, context=None, places=None):
             output.append(FORMATS[form](model.nodes[context[tag]].values.get(name, "")))
         elif item[0] == "if":
             if evaluate(item[2], model, context, places):
-                output.append(generate(item[3], model, current, context, places))
+                output.append(generate(item[3], model, current, context, places, bodies))
+        elif item[0] == "repeat":
+            tag, indent, at_start = item[2] or bodies[""], item[3], item[4]
+            text = run_loop(tag, bodies[tag], model, context[tag], context, places, bodies)
+            if indent:
+                # iedere regel met inhoud een niveau verder inspringen
+                text = re.sub(r"(?<=\n)(?=[^\r\n])", indent, text)
+                if at_start and text[:1] not in ("", "\r", "\n"):
+                    text = indent + text
+            output.append(text)
         else:
-            tag, inner = item[2], item[3]
-            indexes = list(children(model, current, tag))
-            for position, index in enumerate(indexes, 1):
-                place = (position, len(indexes))
-                output.append(generate(inner, model, index, {**context, tag: index, "": index},
-                                       {**places, tag: place, "": place}))
+            output.append(run_loop(item[2], item[3], model, current, context, places, bodies))
     return "".join(output)
