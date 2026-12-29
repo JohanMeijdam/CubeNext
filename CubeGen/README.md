@@ -61,6 +61,7 @@ CUBEMODEL:
 | `Key` | Property that identifies a node of this type: required, unique in the whole model and used by references |
 | `KeyScope` | Type within which the `Key` is unique, instead of the whole model. A reference is searched in the enclosing node of that type or, if there is none, in the node of that type referred to by an enclosing node |
 | `Derivation` | Template that creates the nodes of this type, see below |
+| `DerivedOnly` | `true` if the nodes are only created by the `Derivation` |
 | `ExactlyOne` | List of properties of which exactly one must have a value |
 | `PROPERTY` | A property of the type |
 | `DataType` | `STRING` (default), `INTEGER`, `DECIMAL`, `DATE` (`YYYY-MM-DD`) or `REFERENCE` |
@@ -70,7 +71,9 @@ CUBEMODEL:
 
 ### Derivation
 
-A type with `Derivation` is not written in the model. CubeGen creates its nodes while loading: for every node of the parent type the template is executed, and its output is read as a YAML list of child nodes. The result is validated like any other input.
+CubeGen creates nodes of a type with `Derivation` while loading: for every node of the parent type the template is executed, and its output is read as a YAML list of child nodes. The result is validated like any other input.
+
+The derived nodes are added to the nodes written in the model. With `DerivedOnly: true` the type cannot be written in the model.
 
 ```yaml
 - Name: ATTRIBUTE_ELEMENT

@@ -46,7 +46,7 @@ def load_meta(path):
     def convert(meta_types, chain):
         result = {}
         for meta_type in meta_types:
-            allow(meta_type, ["Name", "Recursive", "Key", "KeyScope", "ExactlyOne", "PROPERTY", "META_TYPE", "Derivation"], "META_TYPE")
+            allow(meta_type, ["Name", "Recursive", "Key", "KeyScope", "ExactlyOne", "PROPERTY", "META_TYPE", "Derivation", "DerivedOnly"], "META_TYPE")
             name = meta_type.get("Name")
             if not name or name in result:
                 raise ModelError(f"Metamodel: META_TYPE zonder of met dubbele Name: {name}")
@@ -92,6 +92,9 @@ def load_meta(path):
                 if meta_type.get("Recursive") == "true":
                     raise ModelError(f"Metamodel: Derivation kan niet bij het recursieve type {name}")
                 derivations.append((name, meta_type["Derivation"], chain, definition))
+            definition["derived_only"] = meta_type.get("DerivedOnly") == "true"
+            if definition["derived_only"] and "Derivation" not in meta_type:
+                raise ModelError(f"Metamodel: DerivedOnly zonder Derivation bij {name}")
             result[name] = definition
         return result
 
@@ -153,7 +156,7 @@ class YamlModel(Model):
         if not isinstance(data, dict):
             raise ModelError("Het model moet beginnen met typenamen")
         for tag, items in data.items():
-            if "derivation" in self.meta.get(tag, {}) and not self.derived:
+            if self.meta.get(tag, {}).get("derived_only") and not self.derived:
                 self.errors.append(f"'{tag}' wordt afgeleid en mag niet in het model staan")
             elif tag in self.meta:
                 self.add_list(0, tag, items, self.meta[tag], tag)
@@ -335,7 +338,7 @@ class YamlModel(Model):
                 self.keys[(tag, scope, value)] = index
 
         for key, value in item.items():
-            if "derivation" in children.get(key, {}) and not self.derived:
+            if children.get(key, {}).get("derived_only") and not self.derived:
                 self.errors.append(f"{where}: '{key}' wordt afgeleid en mag niet in het model staan")
             elif key in children:
                 self.add_list(index, key, value, children[key], f"{where}.{key}")

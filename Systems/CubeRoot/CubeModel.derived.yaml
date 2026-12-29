@@ -146,6 +146,11 @@ BUSINESS_OBJECT_TYPE:
                 ATTRIBUTE_ELEMENT:
                   - Name: Derivation
                     Element: TEMPLATE
+              - Name: DerivedOnly
+                Domain: YES_NO
+                ATTRIBUTE_ELEMENT:
+                  - Name: DerivedOnly
+                    Element: YES_NO
             TYPE:
               - Name: ATTRIBUTE
                 Code: ATB
@@ -189,6 +194,7 @@ BUSINESS_OBJECT_TYPE:
                             ReferenceType: TYPE_SPECIALISATION
                   - Name: ATTRIBUTE_ELEMENT
                     Code: ATE
+                    DerivedOnly: Y
                     KeyScope: TYPE
                     Derivation: |
                       [[LOOP,Domain]][[LOOP,INFORMATION_TYPE_ELEMENT]]
