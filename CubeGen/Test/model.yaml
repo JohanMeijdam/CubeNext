@@ -56,7 +56,7 @@ BUSINESS_OBJECT_TYPE:
             ATTRIBUTE:
               - Name: Postcode
                 Domain: Postcode
-                PrimaryKey: Y
+                BusinessKey: Y
 
   - Name: Order
 

@@ -48,9 +48,10 @@ BUSINESS_OBJECT_TYPE:
     TYPE:
       - Name: INFORMATION_TYPE
         Code: ITP
+        Cardinality: 0..*
         ATTRIBUTE:
           - Name: Name
-            PrimaryKey: Y
+            BusinessKey: Y
             Domain: NAME
             ATTRIBUTE_ELEMENT:
               - Name: Name
@@ -63,10 +64,11 @@ BUSINESS_OBJECT_TYPE:
         TYPE:
           - Name: INFORMATION_TYPE_ELEMENT
             Code: ITE
+            Cardinality: 0..*
             KeyScope: INFORMATION_TYPE
             ATTRIBUTE:
               - Name: Name
-                PrimaryKey: Y
+                BusinessKey: Y
                 Domain: NAME
                 ATTRIBUTE_ELEMENT:
                   - Name: Name
@@ -95,10 +97,11 @@ BUSINESS_OBJECT_TYPE:
             TYPE:
               - Name: PERMITTED_VALUE
                 Code: VAL
+                Cardinality: 0..*
                 KeyScope: INFORMATION_TYPE_ELEMENT
                 ATTRIBUTE:
                   - Name: Code
-                    PrimaryKey: Y
+                    BusinessKey: Y
                     Domain: CODE
                     ATTRIBUTE_ELEMENT:
                       - Name: Code
@@ -112,9 +115,10 @@ BUSINESS_OBJECT_TYPE:
     TYPE:
       - Name: BUSINESS_OBJECT_TYPE
         Code: BOT
+        Cardinality: 0..*
         ATTRIBUTE:
           - Name: Name
-            PrimaryKey: Y
+            BusinessKey: Y
             Domain: NAME
             ATTRIBUTE_ELEMENT:
               - Name: Name
@@ -122,9 +126,11 @@ BUSINESS_OBJECT_TYPE:
         TYPE:
           - Name: TYPE
             Code: TYP
+            Cardinality: 0..*
+            RecursiveCardinality: 0..*
             ATTRIBUTE:
               - Name: Name
-                PrimaryKey: Y
+                BusinessKey: Y
                 Domain: NAME
                 ATTRIBUTE_ELEMENT:
                   - Name: Name
@@ -138,6 +144,11 @@ BUSINESS_OBJECT_TYPE:
                 Domain: CARDINALITY
                 ATTRIBUTE_ELEMENT:
                   - Name: Cardinality
+                    Element: CARDINALITY
+              - Name: RecursiveCardinality
+                Domain: CARDINALITY
+                ATTRIBUTE_ELEMENT:
+                  - Name: RecursiveCardinality
                     Element: CARDINALITY
               - Name: KeyScope
                 ReferenceType: TYPE
@@ -154,10 +165,11 @@ BUSINESS_OBJECT_TYPE:
             TYPE:
               - Name: ATTRIBUTE
                 Code: ATB
+                Cardinality: 0..*
                 KeyScope: TYPE
                 ATTRIBUTE:
                   - Name: Name
-                    PrimaryKey: Y
+                    BusinessKey: Y
                     Domain: NAME
                     ATTRIBUTE_ELEMENT:
                       - Name: Name
@@ -166,18 +178,19 @@ BUSINESS_OBJECT_TYPE:
                     ReferenceType: INFORMATION_TYPE
                   - Name: Reference
                     ReferenceType: TYPE
-                  - Name: PrimaryKey
+                  - Name: BusinessKey
                     Domain: YES_NO
                     ATTRIBUTE_ELEMENT:
-                      - Name: PrimaryKey
+                      - Name: BusinessKey
                         Element: YES_NO
                 TYPE:
                   - Name: RESTRICTION_TYPE_SPECIFICATION
                     Code: RTS
+                    Cardinality: 0..*
                     KeyScope: ATTRIBUTE
                     ATTRIBUTE:
                       - Name: Name
-                        PrimaryKey: Y
+                        BusinessKey: Y
                         ReferenceType: TYPE_SPECIALISATION_GROUP
                       - Name: Included
                         Domain: YES_NO
@@ -187,13 +200,15 @@ BUSINESS_OBJECT_TYPE:
                     TYPE:
                       - Name: TYPE_SPECIALISATION_REFERENCE
                         Code: TSR
+                        Cardinality: 0..*
                         KeyScope: RESTRICTION_TYPE_SPECIFICATION
                         ATTRIBUTE:
                           - Name: Name
-                            PrimaryKey: Y
+                            BusinessKey: Y
                             ReferenceType: TYPE_SPECIALISATION
                   - Name: ATTRIBUTE_ELEMENT
                     Code: ATE
+                    Cardinality: 0..*
                     DerivedOnly: Y
                     KeyScope: TYPE
                     Derivation: |
@@ -202,7 +217,7 @@ BUSINESS_OBJECT_TYPE:
                         Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]]
                     ATTRIBUTE:
                       - Name: Name
-                        PrimaryKey: Y
+                        BusinessKey: Y
                         Domain: NAME
                         ATTRIBUTE_ELEMENT:
                           - Name: Name
@@ -211,10 +226,11 @@ BUSINESS_OBJECT_TYPE:
                         ReferenceType: INFORMATION_TYPE_ELEMENT
               - Name: TYPE_SPECIALISATION_GROUP
                 Code: TSG
+                Cardinality: 0..*
                 KeyScope: TYPE
                 ATTRIBUTE:
                   - Name: Name
-                    PrimaryKey: Y
+                    BusinessKey: Y
                     Domain: NAME
                     ATTRIBUTE_ELEMENT:
                       - Name: Name
@@ -222,10 +238,11 @@ BUSINESS_OBJECT_TYPE:
                 TYPE:
                   - Name: TYPE_SPECIALISATION
                     Code: TSP
+                    Cardinality: 0..*
                     KeyScope: TYPE_SPECIALISATION_GROUP
                     ATTRIBUTE:
                       - Name: Name
-                        PrimaryKey: Y
+                        BusinessKey: Y
                         Domain: NAME
                         ATTRIBUTE_ELEMENT:
                           - Name: Name
@@ -239,9 +256,10 @@ BUSINESS_OBJECT_TYPE:
     TYPE:
       - Name: SYSTEM
         Code: SYS
+        Cardinality: 0..*
         ATTRIBUTE:
           - Name: Name
-            PrimaryKey: Y
+            BusinessKey: Y
             Domain: NAME
             ATTRIBUTE_ELEMENT:
               - Name: Name

@@ -45,6 +45,7 @@ def parse(text):
     stack = [(None, 0, root)]      # open blokken: (LOOP,tag of IF, regel, body)
     line = 1
     at_start = True              # staat de volgende uitvoer aan het begin van een regel?
+    current_line = ""            # letterlijke tekst sinds het laatste regeleinde
     for position, part in enumerate(TOKEN.split(text)):
         body = stack[-1][2]
         opened = stack[-1][0]
@@ -52,6 +53,7 @@ def parse(text):
             if "[[" in part:
                 raise TemplateError(f"Regel {line}: '[[' zonder ']]'")
             body.append(("text", line, part))
+            current_line = (current_line + part).rpartition("\n")[2]
             if part:
                 at_start = part.endswith("\n")
         elif part.startswith("<<"):
@@ -62,7 +64,8 @@ def parse(text):
                                     f"(wel: U, L, C, _U, _L)")
             if not dot:
                 raise TemplateError(f"Regel {line}: {part}: property ontbreekt (bedoel je <<{tag}.Name>>?)")
-            body.append(("value", line, (tag, name, form)))
+            indent = re.match(r"[ \t]*", current_line).group()
+            body.append(("value", line, (tag, name, form), indent))
             at_start = False
         else:
             command, _, tag = part[2:-2].partition(",")
@@ -238,7 +241,8 @@ def generate(tree, model, current=0, context=None, places=None, bodies=None):
             output.append(item[2])
         elif item[0] == "value":
             tag, name, form = item[2]
-            output.append(FORMATS[form](model.nodes[context[tag]].values.get(name, "")))
+            value = FORMATS[form](model.nodes[context[tag]].values.get(name, ""))
+            output.append(re.sub(r"(?<=\n)(?=[^\r\n])", item[3], value))
         elif item[0] == "if":
             if evaluate(item[2], model, context, places):
                 output.append(generate(item[3], model, current, context, places, bodies))

@@ -80,6 +80,9 @@ CUBEMODEL:
             - Name: Cardinality
               DataType: STRING
 
+            - Name: RecursiveCardinality
+              DataType: STRING
+
             - Name: KeyScope
               DataType: REFERENCE
               Reference: TYPE
@@ -114,12 +117,12 @@ CUBEMODEL:
                   DataType: REFERENCE
                   Reference: TYPE
 
-                - Name: PrimaryKey
+                - Name: BusinessKey
                   VALUE:
                     - Code: Y
-                      Description: Part of the primary key
+                      Description: Part of the business key
                     - Code: N
-                      Description: Not part of the primary key
+                      Description: Not part of the business key
 
               META_TYPE:
 

@@ -152,6 +152,8 @@ A loop over a reference property enters the target node, including its child typ
 
 A reference cannot be used as a value: `<<ATTRIBUTE.Domain>>` is an error.
 
+If a value has more than one line, the following lines get the same indentation as the line with `<<...>>`.
+
 ## Repeat
 
 `REPEAT` handles types that contain themselves, to any depth. It inserts the body of the loop for the children of the same type. With `:nSP` or `:nTAB` every inserted line gets `n` spaces or tabs more for each level. YAML does not allow tabs for indentation, so use `SP` there.
