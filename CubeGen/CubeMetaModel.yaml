@@ -2,10 +2,20 @@ CUBEMODEL:
   Name: CubeNext
   Version: "1.0"
 
+  ReservedPrefix: [Cube, Fk]
+
   META_TYPE:
 
     - Name: INFORMATION_TYPE
       Key: Name
+      DerivedFirst: true
+      Derivation: |
+        - Name: CUBE_ID
+          Description: Technical key
+          INFORMATION_TYPE_ELEMENT:
+            - Name: CUBE_ID
+              DataType: STRING
+              Length: 13
 
       PROPERTY:
         - Name: Name
@@ -76,6 +86,8 @@ CUBEMODEL:
             - Name: Code
               DataType: STRING
               Required: true
+              Unique: true
+              Pattern: "[A-Z]{3}"
 
             - Name: Cardinality
               DataType: STRING
@@ -102,6 +114,11 @@ CUBEMODEL:
             - Name: ATTRIBUTE
               Key: Name
               KeyScope: TYPE
+              DerivedFirst: true
+              Derivation: |
+                - Name: CubeId
+                  AttributeKind: DOMAIN
+                  Domain: CUBE_ID
 
               PROPERTY:
                 - Name: Name

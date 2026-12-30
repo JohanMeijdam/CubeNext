@@ -46,20 +46,21 @@ def load_meta(path):
     def convert(meta_types, chain):
         result = {}
         for meta_type in meta_types:
-            allow(meta_type, ["Name", "Recursive", "Key", "KeyScope", "ExactlyOne", "PROPERTY", "META_TYPE", "Derivation", "DerivedOnly"], "META_TYPE")
+            allow(meta_type, ["Name", "Recursive", "Key", "KeyScope", "ExactlyOne", "PROPERTY", "META_TYPE", "Derivation", "DerivedOnly", "DerivedFirst"], "META_TYPE")
             name = meta_type.get("Name")
             if not name or name in result:
                 raise ModelError(f"Metamodel: META_TYPE zonder of met dubbele Name: {name}")
             names.add(name)
             definition = {"properties": {}, "references": {}}
             for prop in meta_type.get("PROPERTY", []):
-                allow(prop, ["Name", "DataType", "Required", "Reference", "VALUE", "When"], f"PROPERTY van {name}")
+                allow(prop, ["Name", "DataType", "Required", "Reference", "VALUE", "When", "Unique", "Pattern"], f"PROPERTY van {name}")
                 key = prop.get("Name")
                 data_type = prop.get("DataType", "STRING")
                 if not key:
                     raise ModelError(f"Metamodel: PROPERTY zonder Name bij {name}")
                 rule = {"type": data_type, "required": prop.get("Required") == "true",
-                        "codes": [value.get("Code") for value in prop.get("VALUE", [])]}
+                        "codes": [value.get("Code") for value in prop.get("VALUE", [])],
+                        "unique": prop.get("Unique") == "true", "pattern": prop.get("Pattern")}
                 if "When" in prop:
                     # alleen toegestaan (en dan pas verplicht) als een andere property die waarde heeft
                     other, _, code = prop["When"].partition("=")
@@ -102,12 +103,13 @@ def load_meta(path):
             definition["derived_only"] = meta_type.get("DerivedOnly") == "true"
             if definition["derived_only"] and "Derivation" not in meta_type:
                 raise ModelError(f"Metamodel: DerivedOnly zonder Derivation bij {name}")
+            definition["derived_first"] = meta_type.get("DerivedFirst") == "true"
             result[name] = definition
         return result
 
     if not isinstance(data, dict) or "CUBEMODEL" not in data:
         raise ModelError("Metamodel: CUBEMODEL ontbreekt")
-    allow(data["CUBEMODEL"], ["Name", "Version", "META_TYPE"], "CUBEMODEL")
+    allow(data["CUBEMODEL"], ["Name", "Version", "ReservedPrefix", "META_TYPE"], "CUBEMODEL")
     meta = convert(data["CUBEMODEL"].get("META_TYPE", []), {})
     for target in references:
         if target not in names:
@@ -124,7 +126,10 @@ def load_meta(path):
             check(definition["derivation"], meta, chain)
         except TemplateError as exc:
             raise ModelError(f"Metamodel: Derivation van {name}: {exc}")
-    return meta, keyed
+    prefixes = data["CUBEMODEL"].get("ReservedPrefix", [])
+    if not isinstance(prefixes, list):
+        raise ModelError("Metamodel: ReservedPrefix moet een lijst zijn")
+    return meta, keyed, prefixes
 
 
 MAX_ROUNDS = 20   # zoveel rondes mag het afleiden hooguit duren
@@ -143,7 +148,7 @@ Dumper.add_representer(str, lambda dumper, value: dumper.represent_scalar(
 
 class YamlModel(Model):
     def __init__(self, meta_path):
-        self.meta, self.keyed = load_meta(meta_path)
+        self.meta, self.keyed, self.prefixes = load_meta(meta_path)
         self.derived = False     # True: het model is al afgeleid
         self.reset({})
 
@@ -153,6 +158,8 @@ class YamlModel(Model):
         self.nodes[0].values = {}
         self.outputs = outputs
         self.errors = []
+        self.adding_derived = False   # True tijdens het toevoegen van afgeleide nodes
+        self.unique = set()  # (type, property, waarde)
         self.types = {}      # nodenummer -> typenaam
         self.keys = {}       # (type, bereik, naam) -> nodenummer
         self.refs = {}       # nodenummer -> {doeltype: pointernode}
@@ -205,6 +212,7 @@ class YamlModel(Model):
             if self.meta.get(tag, {}).get("derived_only") and not self.derived:
                 self.errors.append(f"'{tag}' wordt afgeleid en mag niet in het model staan")
             elif tag in self.meta:
+                self.add_derived(0, self.meta, "", only=tag)
                 self.add_list(0, tag, items, self.meta[tag], tag)
             else:
                 self.errors.append(f"Onbekend type '{tag}'")
@@ -270,9 +278,14 @@ class YamlModel(Model):
                         outputs[(self.paths[parent], tag)] = text
         return outputs
 
-    def add_derived(self, parent, children, where):
+    def add_derived(self, parent, children, where, only=None):
         """Voegt de nodes toe die de vorige ronde voor deze ouder heeft afgeleid."""
         for tag, definition in children.items():
+            # met DerivedFirst komen ze voor de ingevoerde nodes, anders erna
+            if only is None and definition.get("derived_first") and tag in self.documents[parent]:
+                continue
+            if only is not None and (tag != only or not definition.get("derived_first")):
+                continue
             text = self.outputs.get((where, tag))
             if text is None:
                 continue
@@ -283,7 +296,9 @@ class YamlModel(Model):
                 self.errors.append(f"{path}: afleiding levert ongeldige YAML op: {exc}")
                 continue
             if items is not None:
+                outer, self.adding_derived = self.adding_derived, True
                 self.add_list(parent, tag, items, definition, path)
+                self.adding_derived = outer
 
     def owner(self, index):
         """De node waar index onder hangt (0 is de root)."""
@@ -319,9 +334,9 @@ class YamlModel(Model):
         if not isinstance(items, list):
             self.errors.append(f"{where}: '{tag}' moet een lijst zijn")
             return
-        start = len(self.documents[parent].get(tag, [])) + 1
-        for position, item in enumerate(items, start):
-            self.add_item(parent, tag, item, meta, f"{where}[{position}]")
+        mark = "+" if self.adding_derived else ""   # eigen paden voor afgeleide nodes
+        for position, item in enumerate(items, 1):
+            self.add_item(parent, tag, item, meta, f"{where}[{mark}{position}]")
 
     def add_item(self, parent, tag, item, meta, where):
         if not isinstance(item, dict):
@@ -355,6 +370,19 @@ class YamlModel(Model):
                                    f"(wel: {', '.join(rule['codes'])})")
             elif not DATA_TYPES[rule["type"]](value):
                 self.errors.append(f"{where}: {name} '{value}' is geen {rule['type']}")
+            elif rule["pattern"] and not re.fullmatch(rule["pattern"], value):
+                self.errors.append(f"{where}: {name} '{value}' past niet bij het patroon {rule['pattern']}")
+            elif rule["unique"]:
+                if (tag, name, value) in self.unique:
+                    self.errors.append(f"{where}: {name} '{value}' is al in gebruik bij een andere {tag}")
+                self.unique.add((tag, name, value))
+
+        # namen met een gereserveerd voorvoegsel mogen alleen door afleiden ontstaan
+        label = item.get("Name")
+        if "Name" in properties and isinstance(label, str) and not (self.adding_derived or self.derived):
+            for prefix in self.prefixes:
+                if label.lower().startswith(prefix.lower()):
+                    self.errors.append(f"{where}: Name '{label}' begint met het gereserveerde voorvoegsel {prefix}")
 
         group = meta.get("exactly_one", [])
         if group and sum(1 for name in group if item.get(name)) != 1:
@@ -378,6 +406,8 @@ class YamlModel(Model):
             if children.get(key, {}).get("derived_only") and not self.derived:
                 self.errors.append(f"{where}: '{key}' wordt afgeleid en mag niet in het model staan")
             elif key in children:
+                if key not in document:
+                    self.add_derived(index, children, where, only=key)
                 self.add_list(index, key, value, children[key], f"{where}.{key}")
             elif not isinstance(value, str):
                 self.errors.append(f"{where}: onbekend kindtype of geen tekstwaarde bij '{key}'")

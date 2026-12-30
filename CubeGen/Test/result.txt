@@ -1,4 +1,6 @@
 Information types:
+CUBE_ID [Technical key]
+  CUBE_ID: STRING(13)
 Postcode [Nederlandse postcode]
   NummerDeel: INTEGER(4)
   LetterDeel: STRING(2)
@@ -10,11 +12,14 @@ Status []
 Business objects:
 Klant
   Klant (KLN)
+    CubeId: CUBE_ID CUBE_ID:STRING
     Status: Status Code:STRING
     Adres (ADR) 0..*
+      CubeId: CUBE_ID CUBE_ID:STRING
       Postcode: Postcode NummerDeel:INTEGER LetterDeel:STRING
 Order
   Order (ORD)
+    CubeId: CUBE_ID CUBE_ID:STRING
     Klant: -> Klant (KLN)
 
 Omzettingen:
@@ -25,23 +30,30 @@ Restricties:
 Order.Klant: SPOED
 Condities:
 (
+  CUBE_ID: CUBE_ID+ (enkel) (<2),
   Postcode: PostcodeNummerDeel+ PostcodeLetterDeel+,
   Status: Status (enkel) (<2)
 )
 Elementen:
+Klant.CubeId = CUBE_ID
 Klant.Status = Code
+Adres.CubeId = CUBE_ID
 Adres.PostcodeNummerDeel = NummerDeel
 Adres.PostcodeLetterDeel = LetterDeel
+Order.CubeId = CUBE_ID
 Sleutels:
+CubeId geen leeg
 Postcode a b c
+CubeId geen
 Status geen
+CubeId geen
 Klant geen
 Boom:
 - Klant (laatste):
   - Adres (laatste)
 - Order (laatste)
 Vanuit binnenlus:
-Klant .Status
-	Adres .Postcode
-Order .Klant
+Klant .CubeId .Status
+	Adres .CubeId .Postcode
+Order .CubeId .Klant
 Einde
