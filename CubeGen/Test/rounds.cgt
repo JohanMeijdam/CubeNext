@@ -1,0 +1,2 @@
+[[LOOP,COPY]]<<COPY.Name>> ->[[LOOP,Item]] <<Item.Name>>[[ENDLOOP,Item]]
+[[ENDLOOP,COPY]]

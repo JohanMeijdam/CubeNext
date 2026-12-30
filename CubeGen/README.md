@@ -83,7 +83,7 @@ The derived nodes are added to the nodes written in the model. With `DerivedOnly
       Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]]
 ```
 
-The parent node and the nodes enclosing it can be used as `TAG`. Derivations run in model order, so a derivation should not depend on other derived nodes. Values are inserted as they are; put quotes around a value that YAML could misread. A recursive type cannot be derived.
+The parent node and the nodes enclosing it can be used as `TAG`. Derivations run in rounds. Each round builds the model from the input and the output of the previous round, until the output no longer changes. A derivation can therefore use nodes and references created by other derivations, in any order. Errors are reported for the final round only. A derivation that keeps changing is reported after 20 rounds, for example one that creates a node only if it does not exist yet. Values are inserted as they are; put quotes around a value that YAML could misread. A recursive type cannot be derived.
 
 To write the model including the derived nodes, run:
 

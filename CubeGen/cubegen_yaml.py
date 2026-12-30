@@ -120,6 +120,7 @@ def load_meta(path):
     return meta, keyed
 
 
+MAX_ROUNDS = 20   # zoveel rondes mag het afleiden hooguit duren
 DERIVED_SUFFIX = ".derived.yaml"   # zo'n model bevat de afgeleide nodes al
 
 
@@ -135,18 +136,24 @@ Dumper.add_representer(str, lambda dumper, value: dumper.represent_scalar(
 
 class YamlModel(Model):
     def __init__(self, meta_path):
-        super().__init__()
         self.meta, self.keyed = load_meta(meta_path)
+        self.derived = False     # True: het model is al afgeleid
+        self.reset({})
+
+    def reset(self, outputs):
+        """Begint met een leeg model; outputs is {(pad van de ouder, type): uitvoer van de Derivation}."""
+        super().__init__()
         self.nodes[0].values = {}
+        self.outputs = outputs
         self.errors = []
         self.types = {}      # nodenummer -> typenaam
         self.keys = {}       # (type, bereik, naam) -> nodenummer
         self.refs = {}       # nodenummer -> {doeltype: pointernode}
         self.pointers = []   # (pointernode, doeltype, pad)
+        self.targets = {}    # pointernode -> doelnode
         self.definitions = {0: {"children": self.meta}}   # nodenummer -> typedefinitie
         self.paths = {0: ""}                              # nodenummer -> pad
         self.documents = {0: {}}                          # nodenummer -> inhoud voor write()
-        self.derived = False                              # True: het model is al afgeleid
 
     def read(self, path):
         self.derived = str(path).endswith(DERIVED_SUFFIX)
@@ -155,6 +162,38 @@ class YamlModel(Model):
             data = yaml.load(handle, Loader=yaml.BaseLoader)
         if not isinstance(data, dict):
             raise ModelError("Het model moet beginnen met typenamen")
+
+        # Iedere ronde bouwt het model opnieuw op uit de invoer en de uitvoer van de vorige
+        # ronde, tot de afleidingen niets meer veranderen.
+        outputs = {}
+        for _ in range(MAX_ROUNDS):
+            self.reset(outputs)
+            self.build(data)
+            if self.derived:
+                break
+            outputs = self.derive()
+            if outputs == self.outputs:
+                break
+        else:
+            changed = sorted({f"{where}.{tag}".lstrip(".") for where, tag in set(outputs) | set(self.outputs)
+                              if outputs.get((where, tag)) != self.outputs.get((where, tag))})
+            raise ModelError(f"De afleiding komt na {MAX_ROUNDS} rondes niet tot rust: {', '.join(changed)}")
+
+        # fouten tellen pas in de laatste ronde: eerder kan er nog iets ontbreken
+        if self.errors:
+            raise ModelError("\n".join(self.errors))
+        for pointer, target in self.targets.items():
+            # resolve_references zoekt op node.id
+            self.nodes[target].id = self.nodes[target].id or f"#{target}"
+            self.nodes[pointer].string = self.nodes[target].id
+        self.resolve_references()
+        for node in self.nodes:
+            if not isinstance(node.values, dict):
+                node.values = {}
+        return self
+
+    def build(self, data):
+        """Voegt invoer en eerder afgeleide nodes toe en lost de verwijzingen op."""
         for tag, items in data.items():
             if self.meta.get(tag, {}).get("derived_only") and not self.derived:
                 self.errors.append(f"'{tag}' wordt afgeleid en mag niet in het model staan")
@@ -162,8 +201,10 @@ class YamlModel(Model):
                 self.add_list(0, tag, items, self.meta[tag], tag)
             else:
                 self.errors.append(f"Onbekend type '{tag}'")
+        self.add_derived(0, self.meta, "")
 
-        info, targets = {}, {}
+        info = {index: (target_type, where) for index, target_type, where in self.pointers}
+        targets = {}
 
         def resolve(pointer):
             """Zoekt het doel van een verwijzing, binnen het bereik van het doeltype."""
@@ -194,32 +235,11 @@ class YamlModel(Model):
                     self.errors.append(f"{where}: verwijzing naar {target_type} '{value}' niet gevonden{within}")
             return targets[pointer]
 
-        def resolve_new():
-            new = self.pointers[len(info):]
-            info.update({index: (target_type, where) for index, target_type, where in new})
-            for pointer, _, _ in new:
-                target = resolve(pointer)
-                if target is not None:
-                    self.nodes[pointer].ref = target   # nodig voor de templates
-
-        resolve_new()
-        if self.errors:
-            raise ModelError("\n".join(self.errors))
-        if not self.derived:
-            self.derive()
-            resolve_new()
-        for pointer, target in targets.items():
+        for pointer in info:
+            target = resolve(pointer)
             if target is not None:
-                # resolve_references zoekt op node.id
-                self.nodes[target].id = self.nodes[target].id or f"#{target}"
-                self.nodes[pointer].string = self.nodes[target].id
-        if self.errors:
-            raise ModelError("\n".join(self.errors))
-        self.resolve_references()
-        for node in self.nodes:
-            if not isinstance(node.values, dict):
-                node.values = {}
-        return self
+                self.targets[pointer] = target
+                self.nodes[pointer].ref = target   # nodig voor de templates
 
     def write(self, path, source):
         """Schrijft het model, inclusief de afgeleide nodes, als YAML."""
@@ -229,29 +249,34 @@ class YamlModel(Model):
                       allow_unicode=True, width=1000)
 
     def derive(self):
-        """Voert de Derivation-templates uit en voegt het resultaat als kinderen toe."""
-        index = 0
-        while index < len(self.nodes):   # de lijst groeit tijdens het afleiden
-            if index in self.definitions:
-                for tag, definition in self.definitions[index]["children"].items():
-                    if "derivation" in definition:
-                        self.derive_children(index, tag, definition)
-            index += 1
+        """Voert alle Derivation-templates uit op het model van deze ronde."""
+        outputs = {}
+        for parent, definition in self.definitions.items():
+            for tag, child in definition["children"].items():
+                if "derivation" in child:
+                    context, node = {"": parent}, parent
+                    while node:
+                        context.setdefault(self.types[node], node)
+                        node = self.owner(node)
+                    text = generate(child["derivation"], self, parent, context)
+                    if text.strip():
+                        outputs[(self.paths[parent], tag)] = text
+        return outputs
 
-    def derive_children(self, parent, tag, definition):
-        context, node = {"": parent}, parent
-        while node:
-            context.setdefault(self.types[node], node)
-            node = self.owner(node)
-        where = f"{self.paths[parent]}.{tag}".lstrip(".")
-        text = generate(definition["derivation"], self, parent, context)
-        try:
-            items = yaml.load(text, Loader=yaml.BaseLoader)
-        except yaml.YAMLError as exc:
-            self.errors.append(f"{where}: afleiding levert ongeldige YAML op: {exc}")
-            return
-        if items is not None:
-            self.add_list(parent, tag, items, definition, where)
+    def add_derived(self, parent, children, where):
+        """Voegt de nodes toe die de vorige ronde voor deze ouder heeft afgeleid."""
+        for tag, definition in children.items():
+            text = self.outputs.get((where, tag))
+            if text is None:
+                continue
+            path = f"{where}.{tag}".lstrip(".")
+            try:
+                items = yaml.load(text, Loader=yaml.BaseLoader)
+            except yaml.YAMLError as exc:
+                self.errors.append(f"{path}: afleiding levert ongeldige YAML op: {exc}")
+                continue
+            if items is not None:
+                self.add_list(parent, tag, items, definition, path)
 
     def owner(self, index):
         """De node waar index onder hangt (0 is de root)."""
@@ -287,7 +312,8 @@ class YamlModel(Model):
         if not isinstance(items, list):
             self.errors.append(f"{where}: '{tag}' moet een lijst zijn")
             return
-        for position, item in enumerate(items, 1):
+        start = len(self.documents[parent].get(tag, [])) + 1
+        for position, item in enumerate(items, start):
             self.add_item(parent, tag, item, meta, f"{where}[{position}]")
 
     def add_item(self, parent, tag, item, meta, where):
@@ -353,6 +379,7 @@ class YamlModel(Model):
                 self.refs.setdefault(index, {}).setdefault(references[key], pointer)
             else:
                 self.errors.append(f"{where}: onbekende property '{key}' bij {tag}")
+        self.add_derived(index, children, where)
 
     def substitute(self, text, context):
         """Vervangt <<TAG.Property>>; context is {tag: nodenummer}."""

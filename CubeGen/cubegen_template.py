@@ -196,7 +196,10 @@ def children(model, parent, tag):
     index = nodes[tag_index].first if tag_index > -1 else -1
     while index > -1:
         node = nodes[index]
-        yield node.ref if node.type == "P" else index
+        if node.type != "P":
+            yield index
+        elif isinstance(node.ref, int) and node.ref > 0:   # nog niet gevonden: overslaan
+            yield node.ref
         index = node.next
 
 

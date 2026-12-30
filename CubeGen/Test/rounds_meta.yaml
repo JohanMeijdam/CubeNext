@@ -1,0 +1,23 @@
+# Test van het afleiden in rondes: COPY staat voor ITEM, maar heeft ITEM nodig.
+CUBEMODEL:
+  META_TYPE:
+    - Name: COPY
+      PROPERTY:
+        - Name: Name
+        - Name: Item
+          DataType: REFERENCE
+          Reference: ITEM
+      Derivation: |
+        [[LOOP,ITEM]]
+        - Name: <<ITEM.Name>>Copy
+          Item: <<ITEM.Name>>[[ENDLOOP,ITEM]]
+    - Name: ITEM
+      Key: Name
+      PROPERTY:
+        - Name: Name
+      Derivation: |
+        [[LOOP,SOURCE]]
+        - Name: <<SOURCE.Name>>[[ENDLOOP,SOURCE]]
+    - Name: SOURCE
+      PROPERTY:
+        - Name: Name

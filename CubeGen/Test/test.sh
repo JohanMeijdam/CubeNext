@@ -11,6 +11,10 @@ python3 ../cubegen_derive.py ../CubeMetaModel.yaml model.yaml
 python3 ../cubegen.py ../CubeMetaModel.yaml model.derived.yaml test.cgt test.txt
 python3 ../cubegen.py ../CubeMetaModel.yaml model.yaml test.cgt | diff --strip-trailing-cr - test.txt
 
+# afleidingen die van elkaar afhangen
+python3 ../cubegen.py rounds_meta.yaml rounds_model.yaml rounds.cgt |
+    diff --strip-trailing-cr - <(printf 'ACopy -> A\nBCopy -> B\n')
+
 if diff -u --strip-trailing-cr result.txt test.txt; then
     echo "Test geslaagd"
 else
