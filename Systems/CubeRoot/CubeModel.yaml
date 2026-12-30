@@ -228,12 +228,18 @@ BUSINESS_OBJECT_TYPE:
                     Derivation: |
                       [[LOOP,Domain]][[LOOP,INFORMATION_TYPE_ELEMENT]]
                       - Name: <<ATTRIBUTE.Name>>[[IF:COUNT()>1]]<<INFORMATION_TYPE_ELEMENT.Name>>[[ENDIF]]
-                        Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]]
+                        Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]][[LOOP,ReferenceType]]
+                      - Name: Fk<<ReferenceType.Code:C>>Id<<ATTRIBUTE.Name>>
+                        Domain: CUBE_ID
+                        Element: CUBE_ID[[ENDLOOP,ReferenceType]]
                     ATTRIBUTE:
                       - Name: Name
                         BusinessKey: Y
                         AttributeKind: DOMAIN
                         Domain: NAME
+                      - Name: Domain
+                        AttributeKind: REFERENCE_TYPE
+                        ReferenceType: INFORMATION_TYPE
                       - Name: Element
                         AttributeKind: REFERENCE_TYPE
                         ReferenceType: INFORMATION_TYPE_ELEMENT

@@ -210,6 +210,10 @@ BUSINESS_OBJECT_TYPE:
               - Name: KeyScope
                 AttributeKind: REFERENCE_TYPE
                 ReferenceType: TYPE
+                ATTRIBUTE_ELEMENT:
+                  - Name: FkTypIdKeyScope
+                    Domain: CUBE_ID
+                    Element: CUBE_ID
               - Name: Derivation
                 AttributeKind: DOMAIN
                 Domain: TEMPLATE
@@ -255,6 +259,10 @@ BUSINESS_OBJECT_TYPE:
                         Included: Y
                         TYPE_SPECIALISATION_REFERENCE:
                           - Name: DOMAIN
+                    ATTRIBUTE_ELEMENT:
+                      - Name: FkItpIdDomain
+                        Domain: CUBE_ID
+                        Element: CUBE_ID
                   - Name: ReferenceType
                     AttributeKind: REFERENCE_TYPE
                     ReferenceType: TYPE
@@ -263,6 +271,10 @@ BUSINESS_OBJECT_TYPE:
                         Included: Y
                         TYPE_SPECIALISATION_REFERENCE:
                           - Name: REFERENCE_TYPE
+                    ATTRIBUTE_ELEMENT:
+                      - Name: FkTypIdReferenceType
+                        Domain: CUBE_ID
+                        Element: CUBE_ID
                   - Name: BusinessKey
                     AttributeKind: DOMAIN
                     Domain: YES_NO
@@ -292,6 +304,10 @@ BUSINESS_OBJECT_TYPE:
                         BusinessKey: Y
                         AttributeKind: REFERENCE_TYPE
                         ReferenceType: TYPE_SPECIALISATION_GROUP
+                        ATTRIBUTE_ELEMENT:
+                          - Name: FkTsgIdName
+                            Domain: CUBE_ID
+                            Element: CUBE_ID
                       - Name: Included
                         AttributeKind: DOMAIN
                         Domain: YES_NO
@@ -314,6 +330,10 @@ BUSINESS_OBJECT_TYPE:
                             BusinessKey: Y
                             AttributeKind: REFERENCE_TYPE
                             ReferenceType: TYPE_SPECIALISATION
+                            ATTRIBUTE_ELEMENT:
+                              - Name: FkTspIdName
+                                Domain: CUBE_ID
+                                Element: CUBE_ID
                   - Name: ATTRIBUTE_ELEMENT
                     Code: ATE
                     Cardinality: 0..*
@@ -322,7 +342,10 @@ BUSINESS_OBJECT_TYPE:
                     Derivation: |
                       [[LOOP,Domain]][[LOOP,INFORMATION_TYPE_ELEMENT]]
                       - Name: <<ATTRIBUTE.Name>>[[IF:COUNT()>1]]<<INFORMATION_TYPE_ELEMENT.Name>>[[ENDIF]]
-                        Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]]
+                        Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]][[LOOP,ReferenceType]]
+                      - Name: Fk<<ReferenceType.Code:C>>Id<<ATTRIBUTE.Name>>
+                        Domain: CUBE_ID
+                        Element: CUBE_ID[[ENDLOOP,ReferenceType]]
                     ATTRIBUTE:
                       - Name: CubeId
                         AttributeKind: DOMAIN
@@ -337,9 +360,20 @@ BUSINESS_OBJECT_TYPE:
                         ATTRIBUTE_ELEMENT:
                           - Name: Name
                             Element: NAME
+                      - Name: Domain
+                        AttributeKind: REFERENCE_TYPE
+                        ReferenceType: INFORMATION_TYPE
+                        ATTRIBUTE_ELEMENT:
+                          - Name: FkItpIdDomain
+                            Domain: CUBE_ID
+                            Element: CUBE_ID
                       - Name: Element
                         AttributeKind: REFERENCE_TYPE
                         ReferenceType: INFORMATION_TYPE_ELEMENT
+                        ATTRIBUTE_ELEMENT:
+                          - Name: FkIteIdElement
+                            Domain: CUBE_ID
+                            Element: CUBE_ID
               - Name: TYPE_SPECIALISATION_GROUP
                 Code: TSG
                 Cardinality: 0..*

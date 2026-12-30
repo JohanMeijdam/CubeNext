@@ -191,6 +191,11 @@ CUBEMODEL:
                       DataType: STRING
                       Required: true
 
+                    # alleen gevuld bij een foreign key: hierin wordt Element gezocht
+                    - Name: Domain
+                      DataType: REFERENCE
+                      Reference: INFORMATION_TYPE
+
                     - Name: Element
                       DataType: REFERENCE
                       Reference: INFORMATION_TYPE_ELEMENT
@@ -199,7 +204,10 @@ CUBEMODEL:
                   Derivation: |
                     [[LOOP,Domain]][[LOOP,INFORMATION_TYPE_ELEMENT]]
                     - Name: <<ATTRIBUTE.Name>>[[IF:COUNT()>1]]<<INFORMATION_TYPE_ELEMENT.Name>>[[ENDIF]]
-                      Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]]
+                      Element: <<INFORMATION_TYPE_ELEMENT.Name>>[[ENDLOOP,INFORMATION_TYPE_ELEMENT]][[ENDLOOP,Domain]][[LOOP,ReferenceType]]
+                    - Name: Fk<<ReferenceType.Code:C>>Id<<ATTRIBUTE.Name>>
+                      Domain: CUBE_ID
+                      Element: CUBE_ID[[ENDLOOP,ReferenceType]]
 
             - Name: TYPE_SPECIALISATION_GROUP
               Key: Name

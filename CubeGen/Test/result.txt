@@ -41,6 +41,7 @@ Adres.CubeId = CUBE_ID
 Adres.PostcodeNummerDeel = NummerDeel
 Adres.PostcodeLetterDeel = LetterDeel
 Order.CubeId = CUBE_ID
+Order.FkKlnIdKlant = CUBE_ID
 Sleutels:
 CubeId geen leeg
 Postcode a b c
