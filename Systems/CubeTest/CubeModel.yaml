@@ -31,6 +31,7 @@ BUSINESS_OBJECT_TYPE:
 
             ATTRIBUTE:
               - Name: Postcode
+                AttributeKind: DOMAIN
                 Domain: Postcode
 
   - Name: Order

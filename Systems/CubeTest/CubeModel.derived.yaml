@@ -25,6 +25,7 @@ BUSINESS_OBJECT_TYPE:
             Cardinality: 0..*
             ATTRIBUTE:
               - Name: Postcode
+                AttributeKind: DOMAIN
                 Domain: Postcode
                 ATTRIBUTE_ELEMENT:
                   - Name: PostcodeNummerDeel

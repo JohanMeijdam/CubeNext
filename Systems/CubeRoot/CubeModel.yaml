@@ -51,6 +51,17 @@ INFORMATION_TYPE:
       - Name: TEMPLATE
         DataType: STRING
 
+  - Name: ATTRIBUTE_KIND
+    Description: Attribute kind
+    INFORMATION_TYPE_ELEMENT:
+      - Name: ATTRIBUTE_KIND
+        DataType: STRING
+        PERMITTED_VALUE:
+          - Code: DOMAIN
+            Description: Value of an information type
+          - Code: REFERENCE_TYPE
+            Description: Reference to a type
+
 BUSINESS_OBJECT_TYPE:
 
   - Name: INFORMATION_TYPE
@@ -61,8 +72,10 @@ BUSINESS_OBJECT_TYPE:
         ATTRIBUTE:
           - Name: Name
             BusinessKey: Y
+            AttributeKind: DOMAIN
             Domain: NAME
           - Name: Description
+            AttributeKind: DOMAIN
             Domain: DESCRIPTION
         TYPE:
           - Name: INFORMATION_TYPE_ELEMENT
@@ -72,8 +85,10 @@ BUSINESS_OBJECT_TYPE:
             ATTRIBUTE:
               - Name: Name
                 BusinessKey: Y
+                AttributeKind: DOMAIN
                 Domain: NAME
               - Name: Length
+                AttributeKind: DOMAIN
                 Domain: LENGTH
                 RESTRICTION_TYPE_SPECIFICATION:
                   - Name: DATA_TYPE
@@ -99,8 +114,10 @@ BUSINESS_OBJECT_TYPE:
                 ATTRIBUTE:
                   - Name: Code
                     BusinessKey: Y
+                    AttributeKind: DOMAIN
                     Domain: CODE
                   - Name: Description
+                    AttributeKind: DOMAIN
                     Domain: DESCRIPTION
 
   - Name: BUSINESS_OBJECT_TYPE
@@ -111,6 +128,7 @@ BUSINESS_OBJECT_TYPE:
         ATTRIBUTE:
           - Name: Name
             BusinessKey: Y
+            AttributeKind: DOMAIN
             Domain: NAME
         TYPE:
           - Name: TYPE
@@ -120,18 +138,25 @@ BUSINESS_OBJECT_TYPE:
             ATTRIBUTE:
               - Name: Name
                 BusinessKey: Y
+                AttributeKind: DOMAIN
                 Domain: NAME
               - Name: Code
+                AttributeKind: DOMAIN
                 Domain: CODE
               - Name: Cardinality
+                AttributeKind: DOMAIN
                 Domain: CARDINALITY
               - Name: RecursiveCardinality
+                AttributeKind: DOMAIN
                 Domain: CARDINALITY
               - Name: KeyScope
+                AttributeKind: REFERENCE_TYPE
                 ReferenceType: TYPE
               - Name: Derivation
+                AttributeKind: DOMAIN
                 Domain: TEMPLATE
               - Name: DerivedOnly
+                AttributeKind: DOMAIN
                 Domain: YES_NO
             TYPE:
               - Name: ATTRIBUTE
@@ -141,13 +166,37 @@ BUSINESS_OBJECT_TYPE:
                 ATTRIBUTE:
                   - Name: Name
                     BusinessKey: Y
+                    AttributeKind: DOMAIN
                     Domain: NAME
+                  - Name: AttributeKind
+                    AttributeKind: DOMAIN
+                    Domain: ATTRIBUTE_KIND
                   - Name: Domain
+                    AttributeKind: REFERENCE_TYPE
                     ReferenceType: INFORMATION_TYPE
-                  - Name: Reference
+                    RESTRICTION_TYPE_SPECIFICATION:
+                      - Name: ATTRIBUTE_KIND
+                        Included: Y
+                        TYPE_SPECIALISATION_REFERENCE:
+                          - Name: DOMAIN
+                  - Name: ReferenceType
+                    AttributeKind: REFERENCE_TYPE
                     ReferenceType: TYPE
+                    RESTRICTION_TYPE_SPECIFICATION:
+                      - Name: ATTRIBUTE_KIND
+                        Included: Y
+                        TYPE_SPECIALISATION_REFERENCE:
+                          - Name: REFERENCE_TYPE
                   - Name: BusinessKey
+                    AttributeKind: DOMAIN
                     Domain: YES_NO
+                TYPE_SPECIALISATION_GROUP:
+                  - Name: ATTRIBUTE_KIND
+                    TYPE_SPECIALISATION:
+                      - Name: DOMAIN
+                        Description: Value of an information type
+                      - Name: REFERENCE_TYPE
+                        Description: Reference to a type
                 TYPE:
                   - Name: RESTRICTION_TYPE_SPECIFICATION
                     Code: RTS
@@ -156,8 +205,10 @@ BUSINESS_OBJECT_TYPE:
                     ATTRIBUTE:
                       - Name: Name
                         BusinessKey: Y
+                        AttributeKind: REFERENCE_TYPE
                         ReferenceType: TYPE_SPECIALISATION_GROUP
                       - Name: Included
+                        AttributeKind: DOMAIN
                         Domain: YES_NO
                     TYPE:
                       - Name: TYPE_SPECIALISATION_REFERENCE
@@ -167,6 +218,7 @@ BUSINESS_OBJECT_TYPE:
                         ATTRIBUTE:
                           - Name: Name
                             BusinessKey: Y
+                            AttributeKind: REFERENCE_TYPE
                             ReferenceType: TYPE_SPECIALISATION
                   - Name: ATTRIBUTE_ELEMENT
                     Code: ATE
@@ -180,8 +232,10 @@ BUSINESS_OBJECT_TYPE:
                     ATTRIBUTE:
                       - Name: Name
                         BusinessKey: Y
+                        AttributeKind: DOMAIN
                         Domain: NAME
                       - Name: Element
+                        AttributeKind: REFERENCE_TYPE
                         ReferenceType: INFORMATION_TYPE_ELEMENT
               - Name: TYPE_SPECIALISATION_GROUP
                 Code: TSG
@@ -190,6 +244,7 @@ BUSINESS_OBJECT_TYPE:
                 ATTRIBUTE:
                   - Name: Name
                     BusinessKey: Y
+                    AttributeKind: DOMAIN
                     Domain: NAME
                 TYPE:
                   - Name: TYPE_SPECIALISATION
@@ -199,8 +254,10 @@ BUSINESS_OBJECT_TYPE:
                     ATTRIBUTE:
                       - Name: Name
                         BusinessKey: Y
+                        AttributeKind: DOMAIN
                         Domain: NAME
                       - Name: Description
+                        AttributeKind: DOMAIN
                         Domain: DESCRIPTION
 
   - Name: SYSTEM
@@ -211,4 +268,5 @@ BUSINESS_OBJECT_TYPE:
         ATTRIBUTE:
           - Name: Name
             BusinessKey: Y
+            AttributeKind: DOMAIN
             Domain: NAME

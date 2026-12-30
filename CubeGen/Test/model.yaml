@@ -46,6 +46,7 @@ BUSINESS_OBJECT_TYPE:
 
         ATTRIBUTE:
           - Name: Status
+            AttributeKind: DOMAIN
             Domain: Status
 
         TYPE:
@@ -55,6 +56,7 @@ BUSINESS_OBJECT_TYPE:
 
             ATTRIBUTE:
               - Name: Postcode
+                AttributeKind: DOMAIN
                 Domain: Postcode
                 BusinessKey: Y
 
@@ -71,6 +73,7 @@ BUSINESS_OBJECT_TYPE:
 
         ATTRIBUTE:
           - Name: Klant
+            AttributeKind: REFERENCE_TYPE
             ReferenceType: Klant
             RESTRICTION_TYPE_SPECIFICATION:
               - Name: SOORT

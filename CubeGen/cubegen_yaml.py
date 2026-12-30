@@ -53,13 +53,20 @@ def load_meta(path):
             names.add(name)
             definition = {"properties": {}, "references": {}}
             for prop in meta_type.get("PROPERTY", []):
-                allow(prop, ["Name", "DataType", "Required", "Reference", "VALUE"], f"PROPERTY van {name}")
+                allow(prop, ["Name", "DataType", "Required", "Reference", "VALUE", "When"], f"PROPERTY van {name}")
                 key = prop.get("Name")
                 data_type = prop.get("DataType", "STRING")
                 if not key:
                     raise ModelError(f"Metamodel: PROPERTY zonder Name bij {name}")
                 rule = {"type": data_type, "required": prop.get("Required") == "true",
                         "codes": [value.get("Code") for value in prop.get("VALUE", [])]}
+                if "When" in prop:
+                    # alleen toegestaan (en dan pas verplicht) als een andere property die waarde heeft
+                    other, _, code = prop["When"].partition("=")
+                    if code not in definition.get("rules", {}).get(other, {}).get("codes", []):
+                        raise ModelError(f"Metamodel: When '{prop['When']}' bij {name}.{key} moet verwijzen "
+                                         f"naar een eerdere property en een van haar waarden")
+                    rule["when"] = (other, code)
                 if data_type == "REFERENCE":
                     references.append(prop.get("Reference"))
                     definition["references"][key] = prop.get("Reference")
@@ -334,7 +341,11 @@ class YamlModel(Model):
 
         for name, rule in meta.get("rules", {}).items():
             value = item.get(name)
-            if value is None or value == "":
+            other, code = rule.get("when", (None, None))
+            if other and item.get(other) != code:
+                if value:
+                    self.errors.append(f"{where}: {name} mag alleen bij {other} {code}")
+            elif value is None or value == "":
                 if rule["required"]:
                     self.errors.append(f"{where}: verplichte property '{name}' ontbreekt")
             elif not isinstance(value, str) or rule["type"] == "REFERENCE":

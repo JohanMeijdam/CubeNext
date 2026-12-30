@@ -102,20 +102,31 @@ CUBEMODEL:
             - Name: ATTRIBUTE
               Key: Name
               KeyScope: TYPE
-              ExactlyOne: [Domain, ReferenceType]
 
               PROPERTY:
                 - Name: Name
                   DataType: STRING
                   Required: true
 
+                - Name: AttributeKind
+                  Required: true
+                  VALUE:
+                    - Code: DOMAIN
+                      Description: Value of an information type
+                    - Code: REFERENCE_TYPE
+                      Description: Reference to a type
+
                 - Name: Domain
                   DataType: REFERENCE
                   Reference: INFORMATION_TYPE
+                  Required: true
+                  When: AttributeKind=DOMAIN
 
                 - Name: ReferenceType
                   DataType: REFERENCE
                   Reference: TYPE
+                  Required: true
+                  When: AttributeKind=REFERENCE_TYPE
 
                 - Name: BusinessKey
                   VALUE:
