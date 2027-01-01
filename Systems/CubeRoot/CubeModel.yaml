@@ -13,7 +13,7 @@ INFORMATION_TYPE:
     INFORMATION_TYPE_ELEMENT:
       - Name: CODE
         DataType: STRING
-        Length: 3
+        LengthMax: 32
 
   - Name: DESCRIPTION
     Description: Description
@@ -38,7 +38,7 @@ INFORMATION_TYPE:
     INFORMATION_TYPE_ELEMENT:
       - Name: YES_NO
         DataType: STRING
-        Length: 1
+        LengthMax: 1
         PERMITTED_VALUE:
           - Code: Y
             Description: "Yes"
@@ -50,6 +50,42 @@ INFORMATION_TYPE:
     INFORMATION_TYPE_ELEMENT:
       - Name: TEMPLATE
         DataType: STRING
+
+  - Name: TYPE_CODE
+    Description: Type code
+    INFORMATION_TYPE_ELEMENT:
+      - Name: TYPE_CODE
+        DataType: STRING
+        LengthMin: 3
+        LengthMax: 3
+        Characters: LETTERS
+        Case: UPPER
+
+  - Name: CHARACTERS
+    Description: Allowed characters
+    INFORMATION_TYPE_ELEMENT:
+      - Name: CHARACTERS
+        DataType: STRING
+        PERMITTED_VALUE:
+          - Code: LETTERS
+            Description: Letters only
+          - Code: DIGITS
+            Description: Digits only
+          - Code: ALPHANUMERIC
+            Description: Letters and digits
+
+  - Name: LETTER_CASE
+    Description: Letter case
+    INFORMATION_TYPE_ELEMENT:
+      - Name: LETTER_CASE
+        DataType: STRING
+        PERMITTED_VALUE:
+          - Code: UPPER
+            Description: Upper case
+          - Code: LOWER
+            Description: Lower case
+          - Code: MIXED
+            Description: Upper and lower case
 
 BUSINESS_OBJECT_TYPE:
 
@@ -65,7 +101,8 @@ BUSINESS_OBJECT_TYPE:
             INFORMATION_TYPE_ELEMENT:
               - Name: CUBE_ID
                 DataType: STRING
-                Length: 13
+                LengthMin: 13
+                LengthMax: 13
           [[LOOP,BUSINESS_OBJECT_TYPE]][[LOOP,TYPE]][[LOOP,TYPE_SPECIALISATION_GROUP]]
           - Name: <<TYPE.Name>>_<<TYPE_SPECIALISATION_GROUP.Name>>
             INFORMATION_TYPE_ELEMENT:
@@ -91,7 +128,7 @@ BUSINESS_OBJECT_TYPE:
                 BusinessKey: Y
                 AttributeKind: DOMAIN
                 Domain: NAME
-              - Name: Length
+              - Name: LengthMin
                 AttributeKind: DOMAIN
                 Domain: LENGTH
                 RESTRICTION_TYPE_SPECIFICATION:
@@ -99,6 +136,40 @@ BUSINESS_OBJECT_TYPE:
                     Included: N
                     TYPE_SPECIALISATION_REFERENCE:
                       - Name: DATE
+              - Name: LengthMax
+                AttributeKind: DOMAIN
+                Domain: LENGTH
+                RESTRICTION_TYPE_SPECIFICATION:
+                  - Name: DATA_TYPE
+                    Included: N
+                    TYPE_SPECIALISATION_REFERENCE:
+                      - Name: DATE
+              - Name: Decimals
+                AttributeKind: DOMAIN
+                Domain: LENGTH
+                RESTRICTION_TYPE_SPECIFICATION:
+                  - Name: DATA_TYPE
+                    Included: Y
+                    TYPE_SPECIALISATION_REFERENCE:
+                      - Name: DECIMAL
+              - Name: Characters
+                AttributeKind: DOMAIN
+                Domain: CHARACTERS
+                Default: ALPHANUMERIC
+                RESTRICTION_TYPE_SPECIFICATION:
+                  - Name: DATA_TYPE
+                    Included: Y
+                    TYPE_SPECIALISATION_REFERENCE:
+                      - Name: STRING
+              - Name: Case
+                AttributeKind: DOMAIN
+                Domain: LETTER_CASE
+                Default: MIXED
+                RESTRICTION_TYPE_SPECIFICATION:
+                  - Name: DATA_TYPE
+                    Included: Y
+                    TYPE_SPECIALISATION_REFERENCE:
+                      - Name: STRING
             TYPE_SPECIALISATION_GROUP:
               - Name: DATA_TYPE
                 TYPE_SPECIALISATION:
@@ -146,7 +217,8 @@ BUSINESS_OBJECT_TYPE:
                 Domain: NAME
               - Name: Code
                 AttributeKind: DOMAIN
-                Domain: CODE
+                Required: Y
+                Domain: TYPE_CODE
               - Name: CardinalityMin
                 AttributeKind: DOMAIN
                 Domain: CARDINALITY
@@ -210,9 +282,11 @@ BUSINESS_OBJECT_TYPE:
                 Derivation: |
                   - Name: CubeId
                     AttributeKind: DOMAIN
-                    Domain: CUBE_ID[[LOOP,TYPE_SPECIALISATION_GROUP]]
+                    Domain: CUBE_ID
+                    Required: Y[[LOOP,TYPE_SPECIALISATION_GROUP]]
                   - Name: <<TYPE_SPECIALISATION_GROUP.Name:C>>
                     AttributeKind: DOMAIN
+                    Required: Y
                     Domain: <<TYPE.Name>>_<<TYPE_SPECIALISATION_GROUP.Name>>[[LOOP,TYPE_SPECIALISATION]][[IF:.Default=Y]]
                     Default: <<TYPE_SPECIALISATION.Name>>[[ENDIF]][[ENDLOOP,TYPE_SPECIALISATION]][[ENDLOOP,TYPE_SPECIALISATION_GROUP]]
                 ATTRIBUTE:
@@ -222,6 +296,7 @@ BUSINESS_OBJECT_TYPE:
                     Domain: NAME
                   - Name: Domain
                     AttributeKind: REFERENCE_TYPE
+                    Required: Y
                     ReferenceType: INFORMATION_TYPE
                     RESTRICTION_TYPE_SPECIFICATION:
                       - Name: ATTRIBUTE_KIND
@@ -230,6 +305,7 @@ BUSINESS_OBJECT_TYPE:
                           - Name: DOMAIN
                   - Name: ReferenceType
                     AttributeKind: REFERENCE_TYPE
+                    Required: Y
                     ReferenceType: TYPE
                     RESTRICTION_TYPE_SPECIFICATION:
                       - Name: ATTRIBUTE_KIND
@@ -239,6 +315,9 @@ BUSINESS_OBJECT_TYPE:
                   - Name: Default
                     AttributeKind: DOMAIN
                     Domain: DESCRIPTION
+                  - Name: Required
+                    AttributeKind: DOMAIN
+                    Domain: YES_NO
                   - Name: BusinessKey
                     AttributeKind: DOMAIN
                     Domain: YES_NO
@@ -261,6 +340,7 @@ BUSINESS_OBJECT_TYPE:
                         ReferenceType: TYPE_SPECIALISATION_GROUP
                       - Name: Included
                         AttributeKind: DOMAIN
+                        Required: Y
                         Domain: YES_NO
                     TYPE:
                       - Name: TYPE_SPECIALISATION_REFERENCE
@@ -294,6 +374,7 @@ BUSINESS_OBJECT_TYPE:
                         ReferenceType: INFORMATION_TYPE
                       - Name: Element
                         AttributeKind: REFERENCE_TYPE
+                        Required: Y
                         ReferenceType: INFORMATION_TYPE_ELEMENT
               - Name: TYPE_SPECIALISATION_GROUP
                 Code: TSG

@@ -5,18 +5,18 @@ INFORMATION_TYPE:
     INFORMATION_TYPE_ELEMENT:
       - Name: NummerDeel
         DataType: INTEGER
-        Length: 4
+        LengthMax: 4
 
       - Name: LetterDeel
         DataType: STRING
-        Length: 2
+        LengthMax: 2
 
   - Name: Status
 
     INFORMATION_TYPE_ELEMENT:
       - Name: Code
         DataType: STRING
-        Length: 1
+        LengthMax: 1
 
         PERMITTED_VALUE:
           - Code: A

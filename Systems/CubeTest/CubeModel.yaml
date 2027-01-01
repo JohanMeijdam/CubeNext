@@ -4,18 +4,18 @@ INFORMATION_TYPE:
     INFORMATION_TYPE_ELEMENT:
       - Name: NummerDeel
         DataType: INTEGER
-        Length: 4
+        LengthMax: 4
 
       - Name: LetterDeel
         DataType: STRING
-        Length: 2
+        LengthMax: 2
 
   - Name: Klantnummer
 
     INFORMATION_TYPE_ELEMENT:
       - Name: Nummer
         DataType: INTEGER
-        Length: 8
+        LengthMax: 8
 
 BUSINESS_OBJECT_TYPE:
   - Name: Klant

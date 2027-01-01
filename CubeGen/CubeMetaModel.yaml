@@ -15,7 +15,8 @@ CUBEMODEL:
           INFORMATION_TYPE_ELEMENT:
             - Name: CUBE_ID
               DataType: STRING
-              Length: 13
+              LengthMin: 13
+              LengthMax: 13
         [[LOOP,BUSINESS_OBJECT_TYPE]][[LOOP,TYPE]][[LOOP,TYPE_SPECIALISATION_GROUP]]
         - Name: <<TYPE.Name>>_<<TYPE_SPECIALISATION_GROUP.Name>>
           INFORMATION_TYPE_ELEMENT:
@@ -55,8 +56,39 @@ CUBEMODEL:
                 - Code: DATE
                   Description: Date
 
-            - Name: Length
+            - Name: LengthMin
               DataType: INTEGER
+              When: DataType!=DATE
+
+            - Name: LengthMax
+              DataType: INTEGER
+              When: DataType!=DATE
+
+            - Name: Decimals
+              DataType: INTEGER
+              When: DataType=DECIMAL
+
+            - Name: Characters
+              Default: ALPHANUMERIC
+              When: DataType=STRING
+              VALUE:
+                - Code: LETTERS
+                  Description: Letters only
+                - Code: DIGITS
+                  Description: Digits only
+                - Code: ALPHANUMERIC
+                  Description: Letters and digits
+
+            - Name: Case
+              Default: MIXED
+              When: DataType=STRING
+              VALUE:
+                - Code: UPPER
+                  Description: Upper case
+                - Code: LOWER
+                  Description: Lower case
+                - Code: MIXED
+                  Description: Upper and lower case
 
           META_TYPE:
 
@@ -161,9 +193,11 @@ CUBEMODEL:
               Derivation: |
                 - Name: CubeId
                   AttributeKind: DOMAIN
-                  Domain: CUBE_ID[[LOOP,TYPE_SPECIALISATION_GROUP]]
+                  Domain: CUBE_ID
+                  Required: Y[[LOOP,TYPE_SPECIALISATION_GROUP]]
                 - Name: <<TYPE_SPECIALISATION_GROUP.Name:C>>
                   AttributeKind: DOMAIN
+                  Required: Y
                   Domain: <<TYPE.Name>>_<<TYPE_SPECIALISATION_GROUP.Name>>[[LOOP,TYPE_SPECIALISATION]][[IF:.Default=Y]]
                   Default: <<TYPE_SPECIALISATION.Name>>[[ENDIF]][[ENDLOOP,TYPE_SPECIALISATION]][[ENDLOOP,TYPE_SPECIALISATION_GROUP]]
 
@@ -194,6 +228,13 @@ CUBEMODEL:
 
                 - Name: Default
                   DataType: STRING
+
+                - Name: Required
+                  VALUE:
+                    - Code: Y
+                      Description: A value is required
+                    - Code: N
+                      Description: A value is optional
 
                 - Name: BusinessKey
                   VALUE:

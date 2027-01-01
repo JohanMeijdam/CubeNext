@@ -6,20 +6,21 @@ INFORMATION_TYPE:
     INFORMATION_TYPE_ELEMENT:
       - Name: CUBE_ID
         DataType: STRING
-        Length: '13'
+        LengthMin: '13'
+        LengthMax: '13'
   - Name: Postcode
     INFORMATION_TYPE_ELEMENT:
       - Name: NummerDeel
         DataType: INTEGER
-        Length: '4'
+        LengthMax: '4'
       - Name: LetterDeel
         DataType: STRING
-        Length: '2'
+        LengthMax: '2'
   - Name: Klantnummer
     INFORMATION_TYPE_ELEMENT:
       - Name: Nummer
         DataType: INTEGER
-        Length: '8'
+        LengthMax: '8'
 BUSINESS_OBJECT_TYPE:
   - Name: Klant
     TYPE:
@@ -33,6 +34,7 @@ BUSINESS_OBJECT_TYPE:
               - Name: CubeId
                 AttributeKind: DOMAIN
                 Domain: CUBE_ID
+                Required: Y
                 ATTRIBUTE_ELEMENT:
                   - Name: CubeId
                     Element: CUBE_ID
@@ -48,6 +50,7 @@ BUSINESS_OBJECT_TYPE:
           - Name: CubeId
             AttributeKind: DOMAIN
             Domain: CUBE_ID
+            Required: Y
             ATTRIBUTE_ELEMENT:
               - Name: CubeId
                 Element: CUBE_ID
@@ -59,6 +62,7 @@ BUSINESS_OBJECT_TYPE:
           - Name: CubeId
             AttributeKind: DOMAIN
             Domain: CUBE_ID
+            Required: Y
             ATTRIBUTE_ELEMENT:
               - Name: CubeId
                 Element: CUBE_ID
@@ -70,6 +74,7 @@ BUSINESS_OBJECT_TYPE:
           - Name: CubeId
             AttributeKind: DOMAIN
             Domain: CUBE_ID
+            Required: Y
             ATTRIBUTE_ELEMENT:
               - Name: CubeId
                 Element: CUBE_ID
