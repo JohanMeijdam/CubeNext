@@ -69,6 +69,14 @@ BUSINESS_OBJECT_TYPE:
       - Name: INFORMATION_TYPE
         Code: ITP
         Cardinality: "0..*"
+        DerivedFirst: Y
+        Derivation: |
+          - Name: CUBE_ID
+            Description: Technical key
+            INFORMATION_TYPE_ELEMENT:
+              - Name: CUBE_ID
+                DataType: STRING
+                Length: 13
         ATTRIBUTE:
           - Name: Name
             BusinessKey: Y
@@ -155,6 +163,9 @@ BUSINESS_OBJECT_TYPE:
               - Name: Derivation
                 AttributeKind: DOMAIN
                 Domain: TEMPLATE
+              - Name: DerivedFirst
+                AttributeKind: DOMAIN
+                Domain: YES_NO
               - Name: DerivedOnly
                 AttributeKind: DOMAIN
                 Domain: YES_NO
@@ -163,6 +174,11 @@ BUSINESS_OBJECT_TYPE:
                 Code: ATB
                 Cardinality: "0..*"
                 KeyScope: TYPE
+                DerivedFirst: Y
+                Derivation: |
+                  - Name: CubeId
+                    AttributeKind: DOMAIN
+                    Domain: CUBE_ID
                 ATTRIBUTE:
                   - Name: Name
                     BusinessKey: Y

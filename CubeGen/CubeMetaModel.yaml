@@ -102,6 +102,13 @@ CUBEMODEL:
             - Name: Derivation
               DataType: STRING
 
+            - Name: DerivedFirst
+              VALUE:
+                - Code: Y
+                  Description: Derived nodes come before the specified ones
+                - Code: N
+                  Description: Derived nodes come after the specified ones
+
             - Name: DerivedOnly
               VALUE:
                 - Code: Y
