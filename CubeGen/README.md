@@ -62,6 +62,7 @@ CUBEMODEL:
 | `KeyScope` | Type within which the `Key` is unique, instead of the whole model. A reference is searched in the enclosing node of that type or, if there is none, in the node of that type referred to by an enclosing node |
 | `When` | On a property: `Name=CODE`, the property is only allowed, and `Required` only applies, if that property has this value |
 | `DerivedFirst` | `true` if derived nodes come before the specified ones |
+| `Default` | On a property: the value if the model does not give one |
 | `Unique: true` | On a property: the value occurs only once for this type |
 | `Pattern` | On a property: regular expression the value must match |
 | `ReservedPrefix` | On `CUBEMODEL`: prefixes that a `Name` in the model may not start with, ignoring case; derived names may |

@@ -28,7 +28,7 @@ BUSINESS_OBJECT_TYPE:
         TYPE:
           - Name: Adres
             Code: ADR
-            Cardinality: 0..*
+            CardinalityMin: '0'
             ATTRIBUTE:
               - Name: CubeId
                 AttributeKind: DOMAIN

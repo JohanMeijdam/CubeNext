@@ -89,10 +89,18 @@ CUBEMODEL:
               Unique: true
               Pattern: "[A-Z]{3}"
 
-            - Name: Cardinality
+            - Name: CardinalityMin
+              DataType: STRING
+              Default: "1"
+
+            - Name: CardinalityMax
+              DataType: STRING
+              Default: "N"
+
+            - Name: RecursiveCardinalityMin
               DataType: STRING
 
-            - Name: RecursiveCardinality
+            - Name: RecursiveCardinalityMax
               DataType: STRING
 
             - Name: KeyScope
@@ -151,6 +159,9 @@ CUBEMODEL:
                   Reference: TYPE
                   Required: true
                   When: AttributeKind=REFERENCE_TYPE
+
+                - Name: Default
+                  DataType: STRING
 
                 - Name: BusinessKey
                   VALUE:

@@ -64,7 +64,7 @@ BUSINESS_OBJECT_TYPE:
     TYPE:
       - Name: INFORMATION_TYPE
         Code: ITP
-        Cardinality: 0..*
+        CardinalityMin: '0'
         DerivedFirst: Y
         Derivation: |
           - Name: CUBE_ID
@@ -96,7 +96,7 @@ BUSINESS_OBJECT_TYPE:
         TYPE:
           - Name: INFORMATION_TYPE_ELEMENT
             Code: ITE
-            Cardinality: 0..*
+            CardinalityMin: '0'
             KeyScope: INFORMATION_TYPE
             ATTRIBUTE:
               - Name: CubeId
@@ -137,7 +137,7 @@ BUSINESS_OBJECT_TYPE:
             TYPE:
               - Name: PERMITTED_VALUE
                 Code: VAL
-                Cardinality: 0..*
+                CardinalityMin: '0'
                 KeyScope: INFORMATION_TYPE_ELEMENT
                 ATTRIBUTE:
                   - Name: CubeId
@@ -163,7 +163,7 @@ BUSINESS_OBJECT_TYPE:
     TYPE:
       - Name: BUSINESS_OBJECT_TYPE
         Code: BOT
-        Cardinality: 0..*
+        CardinalityMin: '0'
         ATTRIBUTE:
           - Name: CubeId
             AttributeKind: DOMAIN
@@ -181,8 +181,9 @@ BUSINESS_OBJECT_TYPE:
         TYPE:
           - Name: TYPE
             Code: TYP
-            Cardinality: 0..*
-            RecursiveCardinality: 0..*
+            CardinalityMin: '0'
+            RecursiveCardinalityMin: '0'
+            RecursiveCardinalityMax: N
             ATTRIBUTE:
               - Name: CubeId
                 AttributeKind: DOMAIN
@@ -203,17 +204,31 @@ BUSINESS_OBJECT_TYPE:
                 ATTRIBUTE_ELEMENT:
                   - Name: Code
                     Element: CODE
-              - Name: Cardinality
+              - Name: CardinalityMin
                 AttributeKind: DOMAIN
                 Domain: CARDINALITY
+                Default: '1'
                 ATTRIBUTE_ELEMENT:
-                  - Name: Cardinality
+                  - Name: CardinalityMin
                     Element: CARDINALITY
-              - Name: RecursiveCardinality
+              - Name: CardinalityMax
+                AttributeKind: DOMAIN
+                Domain: CARDINALITY
+                Default: N
+                ATTRIBUTE_ELEMENT:
+                  - Name: CardinalityMax
+                    Element: CARDINALITY
+              - Name: RecursiveCardinalityMin
                 AttributeKind: DOMAIN
                 Domain: CARDINALITY
                 ATTRIBUTE_ELEMENT:
-                  - Name: RecursiveCardinality
+                  - Name: RecursiveCardinalityMin
+                    Element: CARDINALITY
+              - Name: RecursiveCardinalityMax
+                AttributeKind: DOMAIN
+                Domain: CARDINALITY
+                ATTRIBUTE_ELEMENT:
+                  - Name: RecursiveCardinalityMax
                     Element: CARDINALITY
               - Name: KeyScope
                 AttributeKind: REFERENCE_TYPE
@@ -243,7 +258,7 @@ BUSINESS_OBJECT_TYPE:
             TYPE:
               - Name: ATTRIBUTE
                 Code: ATB
-                Cardinality: 0..*
+                CardinalityMin: '0'
                 KeyScope: TYPE
                 DerivedFirst: Y
                 Derivation: |
@@ -294,6 +309,12 @@ BUSINESS_OBJECT_TYPE:
                       - Name: FkTypIdReferenceType
                         Domain: CUBE_ID
                         Element: CUBE_ID
+                  - Name: Default
+                    AttributeKind: DOMAIN
+                    Domain: DESCRIPTION
+                    ATTRIBUTE_ELEMENT:
+                      - Name: Default
+                        Element: DESCRIPTION
                   - Name: BusinessKey
                     AttributeKind: DOMAIN
                     Domain: YES_NO
@@ -310,7 +331,7 @@ BUSINESS_OBJECT_TYPE:
                 TYPE:
                   - Name: RESTRICTION_TYPE_SPECIFICATION
                     Code: RTS
-                    Cardinality: 0..*
+                    CardinalityMin: '0'
                     KeyScope: ATTRIBUTE
                     ATTRIBUTE:
                       - Name: CubeId
@@ -336,7 +357,7 @@ BUSINESS_OBJECT_TYPE:
                     TYPE:
                       - Name: TYPE_SPECIALISATION_REFERENCE
                         Code: TSR
-                        Cardinality: 0..*
+                        CardinalityMin: '0'
                         KeyScope: RESTRICTION_TYPE_SPECIFICATION
                         ATTRIBUTE:
                           - Name: CubeId
@@ -355,7 +376,7 @@ BUSINESS_OBJECT_TYPE:
                                 Element: CUBE_ID
                   - Name: ATTRIBUTE_ELEMENT
                     Code: ATE
-                    Cardinality: 0..*
+                    CardinalityMin: '0'
                     DerivedOnly: Y
                     KeyScope: TYPE
                     Derivation: |
@@ -395,7 +416,7 @@ BUSINESS_OBJECT_TYPE:
                             Element: CUBE_ID
               - Name: TYPE_SPECIALISATION_GROUP
                 Code: TSG
-                Cardinality: 0..*
+                CardinalityMin: '0'
                 KeyScope: TYPE
                 ATTRIBUTE:
                   - Name: CubeId
@@ -414,7 +435,7 @@ BUSINESS_OBJECT_TYPE:
                 TYPE:
                   - Name: TYPE_SPECIALISATION
                     Code: TSP
-                    Cardinality: 0..*
+                    CardinalityMin: '0'
                     KeyScope: TYPE_SPECIALISATION_GROUP
                     ATTRIBUTE:
                       - Name: CubeId
@@ -440,7 +461,7 @@ BUSINESS_OBJECT_TYPE:
     TYPE:
       - Name: SYSTEM
         Code: SYS
-        Cardinality: 0..*
+        CardinalityMin: '0'
         ATTRIBUTE:
           - Name: CubeId
             AttributeKind: DOMAIN

@@ -14,7 +14,7 @@ Klant
   Klant (KLN)
     CubeId: CUBE_ID CUBE_ID:STRING
     Status: Status Code:STRING
-    Adres (ADR) 0..*
+    Adres (ADR) 0..N
       CubeId: CUBE_ID CUBE_ID:STRING
       Postcode: Postcode NummerDeel:INTEGER LetterDeel:STRING
 Order

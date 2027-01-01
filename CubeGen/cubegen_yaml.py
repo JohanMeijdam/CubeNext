@@ -53,14 +53,15 @@ def load_meta(path):
             names.add(name)
             definition = {"properties": {}, "references": {}}
             for prop in meta_type.get("PROPERTY", []):
-                allow(prop, ["Name", "DataType", "Required", "Reference", "VALUE", "When", "Unique", "Pattern"], f"PROPERTY van {name}")
+                allow(prop, ["Name", "DataType", "Required", "Reference", "VALUE", "When", "Unique", "Pattern", "Default"], f"PROPERTY van {name}")
                 key = prop.get("Name")
                 data_type = prop.get("DataType", "STRING")
                 if not key:
                     raise ModelError(f"Metamodel: PROPERTY zonder Name bij {name}")
                 rule = {"type": data_type, "required": prop.get("Required") == "true",
                         "codes": [value.get("Code") for value in prop.get("VALUE", [])],
-                        "unique": prop.get("Unique") == "true", "pattern": prop.get("Pattern")}
+                        "unique": prop.get("Unique") == "true", "pattern": prop.get("Pattern"),
+                        "default": prop.get("Default")}
                 if "When" in prop:
                     # alleen toegestaan (en dan pas verplicht) als een andere property die waarde heeft
                     other, _, code = prop["When"].partition("=")
@@ -361,7 +362,9 @@ class YamlModel(Model):
                 if value:
                     self.errors.append(f"{where}: {name} mag alleen bij {other} {code}")
             elif value is None or value == "":
-                if rule["required"]:
+                if rule["default"] is not None:
+                    node.values[name] = rule["default"]   # niet in documents: blijft een default
+                elif rule["required"]:
                     self.errors.append(f"{where}: verplichte property '{name}' ontbreekt")
             elif not isinstance(value, str) or rule["type"] == "REFERENCE":
                 continue
