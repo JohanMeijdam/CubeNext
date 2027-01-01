@@ -30,6 +30,18 @@ def is_date(value):
         return False
 
 
+def parse_when(text, owner):
+    """Leest 'Naam=A,B AND Naam2!=C' als (tekst, [(naam, ontkend, waarden)])."""
+    conditions = []
+    for part in text.split(" AND "):
+        match = re.fullmatch(r"\s*(\w+)\s*(!?)=\s*(\w+(?:\s*,\s*\w+)*)\s*", part)
+        if not match:
+            raise ModelError(f"Metamodel: ongeldige When '{text}' bij {owner}")
+        codes = [code.strip() for code in match[3].split(",")]
+        conditions.append((match[1], match[2] == "!", codes))
+    return text, conditions
+
+
 def load_meta(path):
     """Leest het metamodel (CUBEMODEL met geneste META_TYPEs)."""
     with open(path, encoding="utf-8") as handle:
@@ -63,12 +75,7 @@ def load_meta(path):
                         "unique": prop.get("Unique") == "true", "pattern": prop.get("Pattern"),
                         "default": prop.get("Default")}
                 if "When" in prop:
-                    # alleen toegestaan (en dan pas verplicht) als een andere property die waarde heeft
-                    other, _, code = prop["When"].partition("=")
-                    if code not in definition.get("rules", {}).get(other, {}).get("codes", []):
-                        raise ModelError(f"Metamodel: When '{prop['When']}' bij {name}.{key} moet verwijzen "
-                                         f"naar een eerdere property en een van haar waarden")
-                    rule["when"] = (other, code)
+                    rule["when"] = parse_when(prop["When"], f"{name}.{key}")
                 if data_type == "REFERENCE":
                     references.append(prop.get("Reference"))
                     definition["references"][key] = prop.get("Reference")
@@ -104,6 +111,13 @@ def load_meta(path):
             definition["derived_only"] = meta_type.get("DerivedOnly") == "true"
             if definition["derived_only"] and "Derivation" not in meta_type:
                 raise ModelError(f"Metamodel: DerivedOnly zonder Derivation bij {name}")
+            # pas na alle properties, zodat de volgorde in het metamodel niet uitmaakt
+            for key, rule in definition.get("rules", {}).items():
+                for other, _, codes in rule.get("when", ("", []))[1]:
+                    allowed = definition["rules"].get(other, {}).get("codes", [])
+                    if not set(codes) <= set(allowed):
+                        raise ModelError(f"Metamodel: When bij {name}.{key}: {other} is geen property "
+                                         f"met de waarden {', '.join(codes)}")
             definition["derived_first"] = meta_type.get("DerivedFirst") == "true"
             if "Cycle" in meta_type:
                 cycle = meta_type["Cycle"]
@@ -386,10 +400,12 @@ class YamlModel(Model):
 
         for name, rule in meta.get("rules", {}).items():
             value = item.get(name)
-            other, code = rule.get("when", (None, None))
-            if other and item.get(other) != code:
+            text, conditions = rule.get("when", ("", []))
+            applies = all(((item.get(other) or meta["rules"].get(other, {}).get("default") or "") in codes)
+                          != negate for other, negate, codes in conditions)
+            if not applies:
                 if value:
-                    self.errors.append(f"{where}: {name} mag alleen bij {other} {code}")
+                    self.errors.append(f"{where}: {name} mag alleen bij {text}")
             elif value is None or value == "":
                 if rule["default"] is not None:
                     node.values[name] = rule["default"]   # niet in documents: blijft een default

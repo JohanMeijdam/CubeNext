@@ -16,6 +16,13 @@ CUBEMODEL:
             - Name: CUBE_ID
               DataType: STRING
               Length: 13
+        [[LOOP,BUSINESS_OBJECT_TYPE]][[LOOP,TYPE]][[LOOP,TYPE_SPECIALISATION_GROUP]]
+        - Name: <<TYPE.Name>>_<<TYPE_SPECIALISATION_GROUP.Name>>
+          INFORMATION_TYPE_ELEMENT:
+            - Name: <<TYPE_SPECIALISATION_GROUP.Name>>
+              DataType: STRING[[IF:COUNT(TYPE_SPECIALISATION)>0]]
+              PERMITTED_VALUE:[[LOOP,TYPE_SPECIALISATION]]
+                - Code: <<TYPE_SPECIALISATION.Name>>[[ENDLOOP,TYPE_SPECIALISATION]][[ENDIF]][[ENDLOOP,TYPE_SPECIALISATION_GROUP]][[REPEAT,TYPE]][[ENDLOOP,TYPE]][[ENDLOOP,BUSINESS_OBJECT_TYPE]]
 
       PROPERTY:
         - Name: Name
@@ -154,7 +161,11 @@ CUBEMODEL:
               Derivation: |
                 - Name: CubeId
                   AttributeKind: DOMAIN
-                  Domain: CUBE_ID
+                  Domain: CUBE_ID[[LOOP,TYPE_SPECIALISATION_GROUP]]
+                - Name: <<TYPE_SPECIALISATION_GROUP.Name:C>>
+                  AttributeKind: DOMAIN
+                  Domain: <<TYPE.Name>>_<<TYPE_SPECIALISATION_GROUP.Name>>[[LOOP,TYPE_SPECIALISATION]][[IF:.Default=Y]]
+                  Default: <<TYPE_SPECIALISATION.Name>>[[ENDIF]][[ENDLOOP,TYPE_SPECIALISATION]][[ENDLOOP,TYPE_SPECIALISATION_GROUP]]
 
               PROPERTY:
                 - Name: Name
@@ -270,6 +281,13 @@ CUBEMODEL:
 
                     - Name: Description
                       DataType: STRING
+
+                    - Name: Default
+                      VALUE:
+                        - Code: Y
+                          Description: Default of the group
+                        - Code: N
+                          Description: Not the default
 
     - Name: SYSTEM
 

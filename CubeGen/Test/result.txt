@@ -1,6 +1,12 @@
 Information types:
 CUBE_ID [Technical key]
   CUBE_ID: STRING(13)
+Klant_SOORT []
+  SOORT: STRING()
+    ZAKELIJK = 
+Order_SOORT []
+  SOORT: STRING()
+    SPOED = 
 Postcode [Nederlandse postcode]
   NummerDeel: INTEGER(4)
   LetterDeel: STRING(2)
@@ -13,6 +19,7 @@ Business objects:
 Klant
   Klant (KLN)
     CubeId: CUBE_ID CUBE_ID:STRING
+    Soort: Klant_SOORT SOORT:STRING
     Status: Status Code:STRING
     Adres (ADR) 0..N
       CubeId: CUBE_ID CUBE_ID:STRING
@@ -20,6 +27,7 @@ Klant
 Order
   Order (ORD)
     CubeId: CUBE_ID CUBE_ID:STRING
+    Soort: Order_SOORT SOORT:STRING
     Klant: -> Klant (KLN)
 
 Omzettingen:
@@ -31,30 +39,36 @@ Order.Klant: SPOED
 Condities:
 (
   CUBE_ID: CUBE_ID+ (enkel) (<2),
+  Klant_SOORT: Klant_SOORT+ (enkel) (<2),
+  Order_SOORT: Order_SOORT+ (enkel) (<2),
   Postcode: PostcodeNummerDeel+ PostcodeLetterDeel+,
   Status: Status (enkel) (<2)
 )
 Elementen:
 Klant.CubeId = CUBE_ID
+Klant.Soort = SOORT
 Klant.Status = Code
 Adres.CubeId = CUBE_ID
 Adres.PostcodeNummerDeel = NummerDeel
 Adres.PostcodeLetterDeel = LetterDeel
 Order.CubeId = CUBE_ID
+Order.Soort = SOORT
 Order.FkKlnIdKlant = CUBE_ID
 Sleutels:
 CubeId geen leeg
 Postcode a b c
 CubeId geen
+Soort geen
 Status geen
 CubeId geen
+Soort geen
 Klant geen
 Boom:
 - Klant (laatste):
   - Adres (laatste)
 - Order (laatste)
 Vanuit binnenlus:
-Klant .CubeId .Status
+Klant .CubeId .Soort .Status
 	Adres .CubeId .Postcode
-Order .CubeId .Klant
+Order .CubeId .Soort .Klant
 Einde

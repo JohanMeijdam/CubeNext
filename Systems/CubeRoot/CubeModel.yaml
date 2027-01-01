@@ -51,28 +51,6 @@ INFORMATION_TYPE:
       - Name: TEMPLATE
         DataType: STRING
 
-  - Name: ATTRIBUTE_KIND
-    Description: Attribute kind
-    INFORMATION_TYPE_ELEMENT:
-      - Name: ATTRIBUTE_KIND
-        DataType: STRING
-        PERMITTED_VALUE:
-          - Code: DOMAIN
-            Description: Value of an information type
-          - Code: REFERENCE_TYPE
-            Description: Reference to a type
-
-  - Name: TYPE_KIND
-    Description: Type kind
-    INFORMATION_TYPE_ELEMENT:
-      - Name: TYPE_KIND
-        DataType: STRING
-        PERMITTED_VALUE:
-          - Code: NORMAL
-            Description: Not recursive
-          - Code: RECURSIVE
-            Description: Also a child of itself or of a descendant
-
 BUSINESS_OBJECT_TYPE:
 
   - Name: INFORMATION_TYPE
@@ -88,6 +66,13 @@ BUSINESS_OBJECT_TYPE:
               - Name: CUBE_ID
                 DataType: STRING
                 Length: 13
+          [[LOOP,BUSINESS_OBJECT_TYPE]][[LOOP,TYPE]][[LOOP,TYPE_SPECIALISATION_GROUP]]
+          - Name: <<TYPE.Name>>_<<TYPE_SPECIALISATION_GROUP.Name>>
+            INFORMATION_TYPE_ELEMENT:
+              - Name: <<TYPE_SPECIALISATION_GROUP.Name>>
+                DataType: STRING[[IF:COUNT(TYPE_SPECIALISATION)>0]]
+                PERMITTED_VALUE:[[LOOP,TYPE_SPECIALISATION]]
+                  - Code: <<TYPE_SPECIALISATION.Name>>[[ENDLOOP,TYPE_SPECIALISATION]][[ENDIF]][[ENDLOOP,TYPE_SPECIALISATION_GROUP]][[REPEAT,TYPE]][[ENDLOOP,TYPE]][[ENDLOOP,BUSINESS_OBJECT_TYPE]]
         ATTRIBUTE:
           - Name: Name
             BusinessKey: Y
@@ -170,10 +155,6 @@ BUSINESS_OBJECT_TYPE:
                 AttributeKind: DOMAIN
                 Domain: CARDINALITY
                 Default: "N"
-              - Name: TypeKind
-                AttributeKind: DOMAIN
-                Domain: TYPE_KIND
-                Default: "NORMAL"
               - Name: RecursiveParent
                 AttributeKind: REFERENCE_TYPE
                 ReferenceType: TYPE
@@ -217,6 +198,7 @@ BUSINESS_OBJECT_TYPE:
                 TYPE_SPECIALISATION:
                   - Name: NORMAL
                     Description: Not recursive
+                    Default: Y
                   - Name: RECURSIVE
                     Description: Also a child of itself or of a descendant
             TYPE:
@@ -228,15 +210,16 @@ BUSINESS_OBJECT_TYPE:
                 Derivation: |
                   - Name: CubeId
                     AttributeKind: DOMAIN
-                    Domain: CUBE_ID
+                    Domain: CUBE_ID[[LOOP,TYPE_SPECIALISATION_GROUP]]
+                  - Name: <<TYPE_SPECIALISATION_GROUP.Name:C>>
+                    AttributeKind: DOMAIN
+                    Domain: <<TYPE.Name>>_<<TYPE_SPECIALISATION_GROUP.Name>>[[LOOP,TYPE_SPECIALISATION]][[IF:.Default=Y]]
+                    Default: <<TYPE_SPECIALISATION.Name>>[[ENDIF]][[ENDLOOP,TYPE_SPECIALISATION]][[ENDLOOP,TYPE_SPECIALISATION_GROUP]]
                 ATTRIBUTE:
                   - Name: Name
                     BusinessKey: Y
                     AttributeKind: DOMAIN
                     Domain: NAME
-                  - Name: AttributeKind
-                    AttributeKind: DOMAIN
-                    Domain: ATTRIBUTE_KIND
                   - Name: Domain
                     AttributeKind: REFERENCE_TYPE
                     ReferenceType: INFORMATION_TYPE
@@ -334,6 +317,9 @@ BUSINESS_OBJECT_TYPE:
                       - Name: Description
                         AttributeKind: DOMAIN
                         Domain: DESCRIPTION
+                      - Name: Default
+                        AttributeKind: DOMAIN
+                        Domain: YES_NO
 
   - Name: SYSTEM
     TYPE:

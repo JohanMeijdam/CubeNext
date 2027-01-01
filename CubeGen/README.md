@@ -60,7 +60,7 @@ CUBEMODEL:
 | `Recursive: true` | The type may contain itself |
 | `Key` | Property that identifies a node of this type: required, unique in the whole model and used by references |
 | `KeyScope` | Type within which the `Key` is unique, instead of the whole model. A reference is searched in the enclosing node of that type or, if there is none, in the node of that type referred to by an enclosing node |
-| `When` | On a property: `Name=CODE`, the property is only allowed, and `Required` only applies, if that property has this value |
+| `When` | On a property: the property is only allowed, and `Required` and `Default` only apply, if the condition holds: `Name=A,B` (one of), `Name!=A,B` (none of), combined with ` AND `. A default of `Name` counts as its value |
 | `DerivedFirst` | `true` if derived nodes come before the specified ones |
 | `Cycle` | On a type: `Parent`, `Min` and `RecursiveMin` name the properties of a recursive relation. The parent (default the type itself) must be the type or a descendant, and at least one relation in the cycle must have minimum `0` |
 | `Default` | On a property: the value if the model does not give one |
