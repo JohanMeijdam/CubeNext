@@ -62,6 +62,17 @@ INFORMATION_TYPE:
           - Code: REFERENCE_TYPE
             Description: Reference to a type
 
+  - Name: TYPE_KIND
+    Description: Type kind
+    INFORMATION_TYPE_ELEMENT:
+      - Name: TYPE_KIND
+        DataType: STRING
+        PERMITTED_VALUE:
+          - Code: NORMAL
+            Description: Not recursive
+          - Code: RECURSIVE
+            Description: Also a child of itself or of a descendant
+
 BUSINESS_OBJECT_TYPE:
 
   - Name: INFORMATION_TYPE
@@ -142,8 +153,7 @@ BUSINESS_OBJECT_TYPE:
           - Name: TYPE
             Code: TYP
             CardinalityMin: "0"
-            RecursiveCardinalityMin: "0"
-            RecursiveCardinalityMax: "N"
+            TypeKind: RECURSIVE
             ATTRIBUTE:
               - Name: Name
                 BusinessKey: Y
@@ -160,12 +170,36 @@ BUSINESS_OBJECT_TYPE:
                 AttributeKind: DOMAIN
                 Domain: CARDINALITY
                 Default: "N"
+              - Name: TypeKind
+                AttributeKind: DOMAIN
+                Domain: TYPE_KIND
+                Default: "NORMAL"
+              - Name: RecursiveParent
+                AttributeKind: REFERENCE_TYPE
+                ReferenceType: TYPE
+                RESTRICTION_TYPE_SPECIFICATION:
+                  - Name: TYPE_KIND
+                    Included: Y
+                    TYPE_SPECIALISATION_REFERENCE:
+                      - Name: RECURSIVE
               - Name: RecursiveCardinalityMin
                 AttributeKind: DOMAIN
                 Domain: CARDINALITY
+                Default: "0"
+                RESTRICTION_TYPE_SPECIFICATION:
+                  - Name: TYPE_KIND
+                    Included: Y
+                    TYPE_SPECIALISATION_REFERENCE:
+                      - Name: RECURSIVE
               - Name: RecursiveCardinalityMax
                 AttributeKind: DOMAIN
                 Domain: CARDINALITY
+                Default: "N"
+                RESTRICTION_TYPE_SPECIFICATION:
+                  - Name: TYPE_KIND
+                    Included: Y
+                    TYPE_SPECIALISATION_REFERENCE:
+                      - Name: RECURSIVE
               - Name: KeyScope
                 AttributeKind: REFERENCE_TYPE
                 ReferenceType: TYPE
@@ -178,6 +212,13 @@ BUSINESS_OBJECT_TYPE:
               - Name: DerivedOnly
                 AttributeKind: DOMAIN
                 Domain: YES_NO
+            TYPE_SPECIALISATION_GROUP:
+              - Name: TYPE_KIND
+                TYPE_SPECIALISATION:
+                  - Name: NORMAL
+                    Description: Not recursive
+                  - Name: RECURSIVE
+                    Description: Also a child of itself or of a descendant
             TYPE:
               - Name: ATTRIBUTE
                 Code: ATB

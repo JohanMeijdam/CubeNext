@@ -46,7 +46,7 @@ def load_meta(path):
     def convert(meta_types, chain):
         result = {}
         for meta_type in meta_types:
-            allow(meta_type, ["Name", "Recursive", "Key", "KeyScope", "ExactlyOne", "PROPERTY", "META_TYPE", "Derivation", "DerivedOnly", "DerivedFirst"], "META_TYPE")
+            allow(meta_type, ["Name", "Recursive", "Key", "KeyScope", "ExactlyOne", "PROPERTY", "META_TYPE", "Derivation", "DerivedOnly", "DerivedFirst", "Cycle"], "META_TYPE")
             name = meta_type.get("Name")
             if not name or name in result:
                 raise ModelError(f"Metamodel: META_TYPE zonder of met dubbele Name: {name}")
@@ -105,6 +105,11 @@ def load_meta(path):
             if definition["derived_only"] and "Derivation" not in meta_type:
                 raise ModelError(f"Metamodel: DerivedOnly zonder Derivation bij {name}")
             definition["derived_first"] = meta_type.get("DerivedFirst") == "true"
+            if "Cycle" in meta_type:
+                cycle = meta_type["Cycle"]
+                if not isinstance(cycle, dict) or sorted(cycle) != ["Min", "Parent", "RecursiveMin"]:
+                    raise ModelError(f"Metamodel: Cycle van {name} heeft Parent, Min en RecursiveMin nodig")
+                definition["cycle"] = cycle
             result[name] = definition
         return result
 
@@ -166,6 +171,7 @@ class YamlModel(Model):
         self.refs = {}       # nodenummer -> {doeltype: pointernode}
         self.pointers = []   # (pointernode, doeltype, pad)
         self.targets = {}    # pointernode -> doelnode
+        self.named = {}      # (nodenummer, property) -> pointernode
         self.definitions = {0: {"children": self.meta}}   # nodenummer -> typedefinitie
         self.paths = {0: ""}                              # nodenummer -> pad
         self.documents = {0: {}}                          # nodenummer -> inhoud voor write()
@@ -194,6 +200,7 @@ class YamlModel(Model):
                               if outputs.get((where, tag)) != self.outputs.get((where, tag))})
             raise ModelError(f"De afleiding komt na {MAX_ROUNDS} rondes niet tot rust: {', '.join(changed)}")
 
+        self.check_cycles()
         # fouten tellen pas in de laatste ronde: eerder kan er nog iets ontbreken
         if self.errors:
             raise ModelError("\n".join(self.errors))
@@ -300,6 +307,28 @@ class YamlModel(Model):
                 outer, self.adding_derived = self.adding_derived, True
                 self.add_list(parent, tag, items, definition, path)
                 self.adding_derived = outer
+
+    def check_cycles(self):
+        """Een type met Cycle hangt ook onder zichzelf of een nakomeling (Parent). Minstens een
+        relatie in die kring moet optioneel zijn (minimum 0), anders houdt de boom nooit op."""
+        for index, definition in self.definitions.items():
+            cycle = definition.get("cycle")
+            if not cycle or not self.nodes[index].values.get(cycle["RecursiveMin"]):
+                continue
+            pointer = self.named.get((index, cycle["Parent"]))
+            node = self.targets.get(pointer) if pointer else index
+            if node is None:
+                continue          # onbekende verwijzing is al gemeld
+            minimums = [self.nodes[index].values[cycle["RecursiveMin"]]]
+            while node and node != index:
+                minimums.append(self.nodes[node].values.get(cycle["Min"], ""))
+                node = self.owner(node)
+            if not node:
+                self.errors.append(f"{self.paths[index]}: {cycle['Parent']} moet het type zelf "
+                                   f"of een type daaronder zijn")
+            elif "0" not in minimums:
+                self.errors.append(f"{self.paths[index]}: minstens een relatie in de recursieve kring "
+                                   f"moet optioneel zijn ({cycle['Min']} of {cycle['RecursiveMin']} 0)")
 
     def owner(self, index):
         """De node waar index onder hangt (0 is de root)."""
@@ -419,6 +448,7 @@ class YamlModel(Model):
             elif key in references:
                 document[key] = value
                 pointer = self.add_node(index, key, "P", value)
+                self.named[(index, key)] = pointer
                 self.pointers.append((pointer, references[key], f"{where}.{key}"))
                 self.refs.setdefault(index, {}).setdefault(references[key], pointer)
             else:

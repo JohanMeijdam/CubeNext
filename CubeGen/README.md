@@ -62,6 +62,7 @@ CUBEMODEL:
 | `KeyScope` | Type within which the `Key` is unique, instead of the whole model. A reference is searched in the enclosing node of that type or, if there is none, in the node of that type referred to by an enclosing node |
 | `When` | On a property: `Name=CODE`, the property is only allowed, and `Required` only applies, if that property has this value |
 | `DerivedFirst` | `true` if derived nodes come before the specified ones |
+| `Cycle` | On a type: `Parent`, `Min` and `RecursiveMin` name the properties of a recursive relation. The parent (default the type itself) must be the type or a descendant, and at least one relation in the cycle must have minimum `0` |
 | `Default` | On a property: the value if the model does not give one |
 | `Unique: true` | On a property: the value occurs only once for this type |
 | `Pattern` | On a property: regular expression the value must match |

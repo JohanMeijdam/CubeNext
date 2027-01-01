@@ -76,6 +76,10 @@ CUBEMODEL:
 
         - Name: TYPE
           Recursive: true
+          Cycle:
+            Parent: RecursiveParent
+            Min: CardinalityMin
+            RecursiveMin: RecursiveCardinalityMin
           Key: Name
 
           PROPERTY:
@@ -97,11 +101,28 @@ CUBEMODEL:
               DataType: STRING
               Default: "N"
 
+            - Name: TypeKind
+              Default: NORMAL
+              VALUE:
+                - Code: NORMAL
+                  Description: Not recursive
+                - Code: RECURSIVE
+                  Description: Also a child of itself or of a descendant
+
+            - Name: RecursiveParent
+              DataType: REFERENCE
+              Reference: TYPE
+              When: TypeKind=RECURSIVE
+
             - Name: RecursiveCardinalityMin
               DataType: STRING
+              Default: "0"
+              When: TypeKind=RECURSIVE
 
             - Name: RecursiveCardinalityMax
               DataType: STRING
+              Default: "N"
+              When: TypeKind=RECURSIVE
 
             - Name: KeyScope
               DataType: REFERENCE

@@ -59,6 +59,16 @@ INFORMATION_TYPE:
             Description: Value of an information type
           - Code: REFERENCE_TYPE
             Description: Reference to a type
+  - Name: TYPE_KIND
+    Description: Type kind
+    INFORMATION_TYPE_ELEMENT:
+      - Name: TYPE_KIND
+        DataType: STRING
+        PERMITTED_VALUE:
+          - Code: NORMAL
+            Description: Not recursive
+          - Code: RECURSIVE
+            Description: Also a child of itself or of a descendant
 BUSINESS_OBJECT_TYPE:
   - Name: INFORMATION_TYPE
     TYPE:
@@ -182,8 +192,7 @@ BUSINESS_OBJECT_TYPE:
           - Name: TYPE
             Code: TYP
             CardinalityMin: '0'
-            RecursiveCardinalityMin: '0'
-            RecursiveCardinalityMax: N
+            TypeKind: RECURSIVE
             ATTRIBUTE:
               - Name: CubeId
                 AttributeKind: DOMAIN
@@ -218,15 +227,46 @@ BUSINESS_OBJECT_TYPE:
                 ATTRIBUTE_ELEMENT:
                   - Name: CardinalityMax
                     Element: CARDINALITY
+              - Name: TypeKind
+                AttributeKind: DOMAIN
+                Domain: TYPE_KIND
+                Default: NORMAL
+                ATTRIBUTE_ELEMENT:
+                  - Name: TypeKind
+                    Element: TYPE_KIND
+              - Name: RecursiveParent
+                AttributeKind: REFERENCE_TYPE
+                ReferenceType: TYPE
+                RESTRICTION_TYPE_SPECIFICATION:
+                  - Name: TYPE_KIND
+                    Included: Y
+                    TYPE_SPECIALISATION_REFERENCE:
+                      - Name: RECURSIVE
+                ATTRIBUTE_ELEMENT:
+                  - Name: FkTypIdRecursiveParent
+                    Domain: CUBE_ID
+                    Element: CUBE_ID
               - Name: RecursiveCardinalityMin
                 AttributeKind: DOMAIN
                 Domain: CARDINALITY
+                Default: '0'
+                RESTRICTION_TYPE_SPECIFICATION:
+                  - Name: TYPE_KIND
+                    Included: Y
+                    TYPE_SPECIALISATION_REFERENCE:
+                      - Name: RECURSIVE
                 ATTRIBUTE_ELEMENT:
                   - Name: RecursiveCardinalityMin
                     Element: CARDINALITY
               - Name: RecursiveCardinalityMax
                 AttributeKind: DOMAIN
                 Domain: CARDINALITY
+                Default: N
+                RESTRICTION_TYPE_SPECIFICATION:
+                  - Name: TYPE_KIND
+                    Included: Y
+                    TYPE_SPECIALISATION_REFERENCE:
+                      - Name: RECURSIVE
                 ATTRIBUTE_ELEMENT:
                   - Name: RecursiveCardinalityMax
                     Element: CARDINALITY
@@ -255,6 +295,13 @@ BUSINESS_OBJECT_TYPE:
                 ATTRIBUTE_ELEMENT:
                   - Name: DerivedOnly
                     Element: YES_NO
+            TYPE_SPECIALISATION_GROUP:
+              - Name: TYPE_KIND
+                TYPE_SPECIALISATION:
+                  - Name: NORMAL
+                    Description: Not recursive
+                  - Name: RECURSIVE
+                    Description: Also a child of itself or of a descendant
             TYPE:
               - Name: ATTRIBUTE
                 Code: ATB
