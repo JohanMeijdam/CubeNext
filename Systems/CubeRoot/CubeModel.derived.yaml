@@ -14,23 +14,31 @@ INFORMATION_TYPE:
         DataType: STRING
         PERMITTED_VALUE:
           - Code: STRING
+            Description: Text
           - Code: INTEGER
+            Description: Whole number
           - Code: DECIMAL
+            Description: Decimal number
           - Code: DATE
+            Description: Date
   - Name: TYPE_TYPE_KIND
     INFORMATION_TYPE_ELEMENT:
       - Name: TYPE_KIND
         DataType: STRING
         PERMITTED_VALUE:
           - Code: NORMAL
+            Description: Not recursive
           - Code: RECURSIVE
+            Description: Also a child of itself or of a descendant
   - Name: ATTRIBUTE_ATTRIBUTE_KIND
     INFORMATION_TYPE_ELEMENT:
       - Name: ATTRIBUTE_KIND
         DataType: STRING
         PERMITTED_VALUE:
           - Code: DOMAIN
+            Description: Value of an information type
           - Code: REFERENCE_TYPE
+            Description: Reference to a type
   - Name: NAME
     Description: Name
     INFORMATION_TYPE_ELEMENT:
@@ -127,7 +135,8 @@ BUSINESS_OBJECT_TYPE:
               - Name: <<TYPE_SPECIALISATION_GROUP.Name>>
                 DataType: STRING[[IF:COUNT(TYPE_SPECIALISATION)>0]]
                 PERMITTED_VALUE:[[LOOP,TYPE_SPECIALISATION]]
-                  - Code: <<TYPE_SPECIALISATION.Name>>[[ENDLOOP,TYPE_SPECIALISATION]][[ENDIF]][[ENDLOOP,TYPE_SPECIALISATION_GROUP]][[REPEAT,TYPE]][[ENDLOOP,TYPE]][[ENDLOOP,BUSINESS_OBJECT_TYPE]]
+                  - Code: <<TYPE_SPECIALISATION.Name>>[[IF:!.Description=]]
+                    Description: "<<TYPE_SPECIALISATION.Description>>"[[ENDIF]][[ENDLOOP,TYPE_SPECIALISATION]][[ENDIF]][[ENDLOOP,TYPE_SPECIALISATION_GROUP]][[REPEAT,TYPE]][[ENDLOOP,TYPE]][[ENDLOOP,BUSINESS_OBJECT_TYPE]]
         ATTRIBUTE:
           - Name: CubeId
             AttributeKind: DOMAIN

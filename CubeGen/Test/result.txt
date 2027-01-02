@@ -71,4 +71,11 @@ Vanuit binnenlus:
 Klant .CubeId .Soort .Status
 	Adres .CubeId .Postcode
 Order .CubeId .Soort .Klant
+Buren:
+CubeId: CubeId Soort Status
+Soort: CubeId Soort Status
+Status: CubeId Soort Status
+CubeId: CubeId Soort Klant
+Soort: CubeId Soort Klant
+Klant: CubeId Soort Klant
 Einde

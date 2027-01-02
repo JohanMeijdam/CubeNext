@@ -124,6 +124,7 @@ A reference holds the `Key` value of the target node, for example `Domain: Postc
 | `[[LOOP,TAG]]` ... `[[ENDLOOP,TAG]]` | Repeat for each direct child of type `TAG` |
 | `[[IF:condition]]` ... `[[ENDIF]]` | Include the text if the condition holds for the innermost loop |
 | `[[IF,TAG:condition]]` ... `[[ENDIF]]` | The same for the enclosing loop over `TAG` |
+| `[[LOOP,TAG.Type]]` ... `[[ENDLOOP,Type]]` | Repeat for each child of type `Type` of the node in the enclosing loop over `TAG` |
 | `[[REPEAT]]` | Execute the innermost loop again for the children of the current node |
 | `[[REPEAT,TAG]]` | The same for the enclosing loop over `TAG` |
 

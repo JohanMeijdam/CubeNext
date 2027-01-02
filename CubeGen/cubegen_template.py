@@ -72,8 +72,9 @@ def parse(text):
             if command == "LOOP" and tag:
                 if ":" in tag:
                     raise TemplateError(f"Regel {line}: een LOOP-conditie wordt nog niet ondersteund")
+                owner, _, tag = tag.rpartition(".")   # LOOP,TAG.Type: onder de node van TAG
                 inner = []
-                body.append(("loop", line, tag, inner))
+                body.append(("loop", line, tag, inner, owner))
                 stack.append(("LOOP," + tag, line, inner))
             elif command == "ENDLOOP":
                 if opened != "LOOP," + tag:
@@ -148,7 +149,10 @@ def check(tree, meta, active, loops=frozenset(), innermost=None):
                                     f"zichzelf niet bevatten")
         elif kind == "loop":
             tag, inner = item[2], item[3]
-            current = active.get("", {"children": meta})
+            owner = item[4]
+            if owner and owner not in active:
+                raise TemplateError(f"Regel {line}: LOOP,{owner}.{tag}: '{owner}' is hier niet actief")
+            current = active.get(owner, {"children": meta})
             if tag in current.get("children", {}):
                 child = current["children"][tag]
             elif tag in current.get("references", {}):
@@ -259,5 +263,6 @@ def generate(tree, model, current=0, context=None, places=None, bodies=None):
                     text = indent + text
             output.append(text)
         else:
-            output.append(run_loop(item[2], item[3], model, current, context, places, bodies))
+            parent = context[item[4]] if item[4] else current
+            output.append(run_loop(item[2], item[3], model, parent, context, places, bodies))
     return "".join(output)

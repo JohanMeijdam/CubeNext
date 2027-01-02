@@ -118,6 +118,10 @@ def load_meta(path):
                     if not set(codes) <= set(allowed):
                         raise ModelError(f"Metamodel: When bij {name}.{key}: {other} is geen property "
                                          f"met de waarden {', '.join(codes)}")
+            known = {**definition.get("rules", {}), **definition.get("references", {})}
+            for key in definition.get("cycle", {}).values():
+                if key not in known:
+                    raise ModelError(f"Metamodel: Cycle van {name}: '{key}' is geen property")
             definition["derived_first"] = meta_type.get("DerivedFirst") == "true"
             if "Cycle" in meta_type:
                 cycle = meta_type["Cycle"]
